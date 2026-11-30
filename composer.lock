@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "02fe3642c61e734077f4be0bc852197f",
+    "content-hash": "d8625ce09f8aaedd416d29c986b4df39",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -5863,22 +5863,22 @@
         },
         {
             "name": "eliashaeussler/version-bumper",
-            "version": "4.1.3",
+            "version": "4.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/eliashaeussler/version-bumper.git",
-                "reference": "36133b8da82898ecd691bb062d1164a0291047f9"
+                "reference": "5a942f60ff67a795fd1de0a1f02522a8c14ec81a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/eliashaeussler/version-bumper/zipball/36133b8da82898ecd691bb062d1164a0291047f9",
-                "reference": "36133b8da82898ecd691bb062d1164a0291047f9",
+                "url": "https://api.github.com/repos/eliashaeussler/version-bumper/zipball/5a942f60ff67a795fd1de0a1f02522a8c14ec81a",
+                "reference": "5a942f60ff67a795fd1de0a1f02522a8c14ec81a",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.0",
                 "cuyz/valinor": "^2.0",
-                "cypresslab/gitelephant": "^4.5 || ^5.0",
+                "cypresslab/gitelephant": "^4.5",
                 "eliashaeussler/task-runner": "^1.2",
                 "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
                 "symfony/console": "^5.4 || ^6.4 || ^7.0 || ^8.0",
@@ -5892,15 +5892,15 @@
             },
             "require-dev": {
                 "armin/editorconfig-cli": "^2.0",
-                "composer/composer": "~2.2.28 || ~2.11.0",
+                "composer/composer": "~2.2.28 || ~2.10.0",
                 "eliashaeussler/php-cs-fixer-config": "^3.0",
                 "eliashaeussler/phpstan-config": "^4.0",
+                "eliashaeussler/rector-config": "^4.0",
                 "ergebnis/composer-normalize": "^2.47",
                 "phpstan/extension-installer": "^1.3",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
-                "rector/rector": "^2.8",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0"
             },
@@ -5928,34 +5928,38 @@
             "description": "Composer plugin to bump project versions during release preparations",
             "support": {
                 "issues": "https://github.com/eliashaeussler/version-bumper/issues",
-                "source": "https://github.com/eliashaeussler/version-bumper/tree/4.1.3"
+                "source": "https://github.com/eliashaeussler/version-bumper/tree/4.1.2"
             },
-            "time": "2026-11-14T20:46:51+00:00",
-            "published-time": "2026-11-14T20:48:04+00:00"
+            "time": "2026-09-17T06:18:06+00:00"
         },
         {
             "name": "konradmichalik/ttt",
-            "version": "0.6.0",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/ttt.git",
-                "reference": "3a4a7a3b474f31c9ced92d5bc8e9f9503b42a0c4"
+                "reference": "fa8bded0ffffdb3159d91c87455d82881d45c33e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/ttt/zipball/3a4a7a3b474f31c9ced92d5bc8e9f9503b42a0c4",
-                "reference": "3a4a7a3b474f31c9ced92d5bc8e9f9503b42a0c4",
+                "url": "https://api.github.com/repos/konradmichalik/ttt/zipball/fa8bded0ffffdb3159d91c87455d82881d45c33e",
+                "reference": "fa8bded0ffffdb3159d91c87455d82881d45c33e",
                 "shasum": ""
             },
             "require": {
-                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0"
+            },
+            "conflict": {
+                "typo3/cms-core": "<13.4 || >=15.0"
             },
             "require-dev": {
                 "armin/editorconfig-cli": "^2.0",
                 "ergebnis/composer-normalize": "^2.44",
-                "konradmichalik/php-cs-fixer-preset": "^0.2.0",
-                "konradmichalik/php-doc-block-header-fixer": "^0.3.4",
+                "fakerphp/faker": "^1.24",
+                "konradmichalik/php-cs-fixer-preset": "^0.4.0",
+                "konradmichalik/php-doc-block-header-fixer": "^0.5.0",
+                "nikic/php-parser": "^5.0",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "rector/rector": "^2.2",
@@ -5963,10 +5967,20 @@
                 "typo3/cms-frontend": "^13.4 || ^14.0"
             },
             "suggest": {
+                "ext-gd": "Required for ImageFixtures",
+                "fakerphp/faker": "Required for the record factories (RecordFactory, #[WithRecords]) (^1.24)",
+                "phpstan/extension-installer": "Activates the PHPStan rule that points direct global state changes in tests to ttt attributes (^1.4)",
                 "typo3/cms-core": "Required for TYPO3-specific attributes like InApplicationContext and WithEnvironment (^13.4 || ^14.0)",
                 "typo3/cms-frontend": "Required for WithFrontendUser (^13.4 || ^14.0)"
             },
             "type": "library",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "KonradMichalik\\Ttt\\": "src"
@@ -5996,9 +6010,10 @@
             ],
             "support": {
                 "issues": "https://github.com/konradmichalik/ttt/issues",
-                "source": "https://github.com/konradmichalik/ttt/tree/0.6.0"
+                "source": "https://github.com/konradmichalik/ttt/tree/0.8.0"
             },
-            "time": "2026-09-28T09:15:46+00:00"
+            "time": "2026-11-25T10:59:29+00:00",
+            "published-time": "2026-11-25T11:00:52+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -10326,7 +10341,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+        "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
         "ext-ctype": "*",
         "ext-mbstring": "*"
     },
