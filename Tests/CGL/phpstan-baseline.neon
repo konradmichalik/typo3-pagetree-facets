@@ -23,3 +23,16 @@ parameters:
 			identifier: ergebnis.finalInAbstractClass
 			count: 1
 			path: ../Functional/Tab/AbstractTabTestCase.php
+
+		# The code is thrown once, in a trait that both test classes use
+		-
+			message: '#^Exception code 1752600002 is thrown in more than one place\.$#'
+			identifier: exceptionCode.duplicate
+			count: 1
+			path: ../Unit/Compatibility/V13/PageTreeFilterMiddlewareTest.php
+
+		-
+			message: '#^Exception code 1752600002 is thrown in more than one place\.$#'
+			identifier: exceptionCode.duplicate
+			count: 1
+			path: ../Unit/EventListener/PageTreeFilterListenerTest.php
