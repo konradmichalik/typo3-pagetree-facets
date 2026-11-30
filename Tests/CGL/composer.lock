@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "585d9c21001e03a69fc2ef32337e88ab",
+    "content-hash": "443bd20423f6477ef0276c251825e69e",
     "packages": [],
     "packages-dev": [
         {
@@ -1640,22 +1640,78 @@
             "time": "2026-09-28T09:09:31+00:00"
         },
         {
-            "name": "konradmichalik/phpstan-typo3-preset",
-            "version": "0.6.1",
+            "name": "konradmichalik/phpstan-exception-codes",
+            "version": "0.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/konradmichalik/phpstan-typo3-preset.git",
-                "reference": "33629b68195b5965a4a7037be3678187e79f03a6"
+                "url": "https://github.com/konradmichalik/phpstan-exception-codes.git",
+                "reference": "97379822243fe48134143fd25abac62eee0d9fc2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-preset/zipball/33629b68195b5965a4a7037be3678187e79f03a6",
-                "reference": "33629b68195b5965a4a7037be3678187e79f03a6",
+                "url": "https://api.github.com/repos/konradmichalik/phpstan-exception-codes/zipball/97379822243fe48134143fd25abac62eee0d9fc2",
+                "reference": "97379822243fe48134143fd25abac62eee0d9fc2",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "armin/editorconfig-cli": "^2.0",
+                "ergebnis/composer-normalize": "^2.44",
+                "phpunit/phpunit": "^11.5 || ^12.0"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KonradMichalik\\PhpStanExceptionCodes\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Konrad Michalik",
+                    "email": "hej@konradmichalik.dev",
+                    "role": "Maintainer"
+                }
+            ],
+            "description": "PHPStan rules for unique, plausible exception codes, as TYPO3 expects them",
+            "support": {
+                "issues": "https://github.com/konradmichalik/phpstan-exception-codes/issues",
+                "source": "https://github.com/konradmichalik/phpstan-exception-codes/tree/0.1.0"
+            },
+            "time": "2026-11-24T19:56:09+00:00",
+            "published-time": "2026-11-24T19:59:10+00:00"
+        },
+        {
+            "name": "konradmichalik/phpstan-typo3-preset",
+            "version": "0.7.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/konradmichalik/phpstan-typo3-preset.git",
+                "reference": "f9862243179339ebba6eea093e4ee690a12aa9e1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-preset/zipball/f9862243179339ebba6eea093e4ee690a12aa9e1",
+                "reference": "f9862243179339ebba6eea093e4ee690a12aa9e1",
                 "shasum": ""
             },
             "require": {
                 "ergebnis/phpstan-rules": "^2.13",
-                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+                "konradmichalik/phpstan-exception-codes": "^0.1",
+                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
@@ -1690,10 +1746,10 @@
             "description": "TYPO3 preset configuration for PHPStan",
             "support": {
                 "issues": "https://github.com/konradmichalik/phpstan-typo3-preset/issues",
-                "source": "https://github.com/konradmichalik/phpstan-typo3-preset/tree/0.6.1"
+                "source": "https://github.com/konradmichalik/phpstan-typo3-preset/tree/0.7.1"
             },
-            "time": "2026-11-10T09:01:58+00:00",
-            "published-time": "2026-11-10T09:02:32+00:00"
+            "time": "2026-11-30T08:20:10+00:00",
+            "published-time": "2026-11-30T08:20:16+00:00"
         },
         {
             "name": "league/flysystem",
