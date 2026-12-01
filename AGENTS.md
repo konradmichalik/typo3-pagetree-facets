@@ -57,6 +57,9 @@ Development runs in DDEV.
 - PHP CS Fixer, PHPStan level 8 (with baseline), Rector, `composer normalize`, EditorConfig lint and `composer-dependency-analyser`, all configured in `Tests/CGL/`
 - Use `ddev cgl` instead of calling vendor binaries from the repository root
 - The `cgl` GitHub workflow runs the checks on every push
+- Read the current time from the injected `Context` date aspect (`FavoriteService`, `ActivityTab`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
+- `final_public_method_for_abstract_class` is disabled in `Tests/CGL/.php-cs-fixer.php`: subclasses override the getters of the abstract option and tab classes on purpose, see the `finalInAbstractClass` baseline entries
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
 
