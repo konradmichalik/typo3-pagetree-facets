@@ -87,11 +87,20 @@ final readonly class FavoriteService
         $this->persist($backendUser, $favorites);
     }
 
-    public function removeFavorite(BackendUserAuthentication $backendUser, int $index): void
+    /**
+     * By phrase, not position: a list that changed meanwhile (second tab, other
+     * device) would make an index delete another favorite. An unknown phrase changes nothing.
+     */
+    public function removeFavorite(BackendUserAuthentication $backendUser, string $tokenString): void
     {
         $favorites = $this->getFavorites($backendUser);
-        unset($favorites[$index]);
-        $this->persist($backendUser, array_values($favorites));
+        $remaining = array_values(array_filter(
+            $favorites,
+            static fn (array $favorite): bool => $favorite['tokenString'] !== $tokenString,
+        ));
+        if (count($remaining) !== count($favorites)) {
+            $this->persist($backendUser, $remaining);
+        }
     }
 
     /**

@@ -25,13 +25,13 @@ import { decorativeIcon } from '@konradmichalik/pagetree-facets/Filter/form-cont
  * explained at its call site - this module only reports the click.
  *
  * @param {Array<{label: string, tokenString: string}>} favorites
- * @param {{onLoad: (tokenString: string) => void, onRemove: (index: number) => void}} handlers
+ * @param {{onLoad: (tokenString: string) => void, onRemove: (tokenString: string) => void}} handlers
  * @returns {HTMLElement[]} ready for replaceChildren()
  */
 export function favoriteRows(favorites, { onLoad, onRemove }) {
   const removeLabel = TYPO3.lang?.['pagetreeFacets.modal.removeFavorite'] ?? 'Remove favorite';
 
-  return favorites.map((favorite, index) => {
+  return favorites.map((favorite) => {
     const row = document.createElement('div');
     row.className = 'pagetree-facets__favorite';
 
@@ -65,7 +65,7 @@ export function favoriteRows(favorites, { onLoad, onRemove }) {
     remove.textContent = '×';
     remove.title = removeLabel;
     remove.setAttribute('aria-label', `${favorite.label} – ${removeLabel}`);
-    remove.addEventListener('click', () => onRemove(index));
+    remove.addEventListener('click', () => onRemove(favorite.tokenString));
 
     row.append(load, remove);
 
@@ -161,9 +161,9 @@ export async function addFavorite(label, tokenString) {
 /**
  * @returns {Promise<Array<{label: string, tokenString: string}>>} the new list
  */
-export async function removeFavoriteAt(index) {
+export async function removeFavorite(tokenString) {
   const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_favorite_remove)
-    .post({ index });
+    .post({ tokenString });
 
   return (await response.resolve()).favorites;
 }

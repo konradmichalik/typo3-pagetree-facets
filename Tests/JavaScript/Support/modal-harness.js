@@ -199,7 +199,7 @@ export async function openModal({
 
         return { favorites: stored };
       case urls.favoriteRemove:
-        stored = stored.filter((_, index) => index !== payload.index);
+        stored = stored.filter((favorite) => favorite.tokenString !== payload.tokenString);
 
         return { favorites: stored };
       case urls.users:

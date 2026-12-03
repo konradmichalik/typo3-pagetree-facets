@@ -134,7 +134,7 @@ final readonly class FacetsModalController
     {
         $backendUser = $this->requireEnabledUser();
         $body = (array) ($request->getParsedBody() ?? []);
-        $this->favoriteService->removeFavorite($backendUser, (int) ($body['index'] ?? -1));
+        $this->favoriteService->removeFavorite($backendUser, (string) ($body['tokenString'] ?? ''));
 
         return new JsonResponse(['favorites' => $this->describedFavorites($backendUser)]);
     }

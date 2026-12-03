@@ -379,7 +379,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         self::assertCount(1, $payload['favorites']);
         self::assertSame('Empty pages', $payload['favorites'][0]['label']);
 
-        $removeRequest = (new ServerRequest())->withParsedBody(['index' => 0]);
+        $removeRequest = (new ServerRequest())->withParsedBody(['tokenString' => 'is:empty']);
         $payload = $this->decode($this->subject->removeFavorite($removeRequest));
         self::assertSame([], $payload['favorites']);
     }
@@ -405,7 +405,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         ]);
         $this->subject->addFavorite($addSecond);
 
-        $removeRequest = (new ServerRequest())->withParsedBody(['index' => 0]);
+        $removeRequest = (new ServerRequest())->withParsedBody(['tokenString' => 'is:empty']);
         $payload = $this->decode($this->subject->removeFavorite($removeRequest));
         self::assertSame(['Page state: Hidden'], $payload['favorites'][0]['criteria']);
 
