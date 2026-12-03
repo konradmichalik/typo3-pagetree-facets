@@ -67,6 +67,7 @@
 		"sca": [
 			"@sca:php"
 		],
-		"sca:php": "phpstan analyse --memory-limit=2G --autoload-file=../../vendor/autoload.php"
+		"sca:php": "phpstan analyse --memory-limit=2G --autoload-file=../../vendor/autoload.php",
+		"sca:php:typo3-13": "@sca:php --configuration=phpstan.typo3-13.neon"
 	}
 }

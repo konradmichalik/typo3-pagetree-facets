@@ -11,3 +11,5 @@ jobs:
     uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@48fcbd0657c3818eac74b9d91dc26c29ad76c5ab # 1.0.0
     with:
       php-version: '8.4'
+      sca-typo3-version: '13.4'
+      sca-typo3-script: 'sca:php:typo3-13'
