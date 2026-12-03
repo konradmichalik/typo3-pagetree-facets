@@ -1,5 +1,9 @@
 includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
+	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
+	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	# ttt lives in the root project, its rule class is loaded through --autoload-file
+	- ../../vendor/konradmichalik/ttt/extension.neon
 	- phpstan-baseline.neon
 
 parameters:
@@ -11,11 +15,23 @@ parameters:
 		# would break the contract, so disable that one type-perfect check.
 		narrow_param: false
 
+	ignoreErrors:
+		# These tests need a BE_USER stub with TSconfig, isAdmin() or session data, or a
+		# LANG stub with sL(), which #[WithBackendUser] and #[WithGlobal] cannot express.
+		-
+			identifier: ttt.directGlobalState
+			paths:
+				- ../../Tests/Unit/Compatibility/V13/PageTreeFilterMiddlewareTest.php
+				- ../../Tests/Unit/EventListener/BackendAssetsListenerTest.php
+				- ../../Tests/Unit/EventListener/PageTreeFilterListenerTest.php
+				- ../../Tests/Unit/EventListener/SearchResultLabelListenerTest.php
+
 	scanDirectories:
 		- ../../vendor
 	paths:
 		- ../../Classes
 		- ../../Configuration
+		- ../../ext_localconf.php
 		- ../../Tests/Unit
 		- ../../Tests/Functional
 	# ext_emconf.php/ext_localconf.php rely on TYPO3-injected globals
