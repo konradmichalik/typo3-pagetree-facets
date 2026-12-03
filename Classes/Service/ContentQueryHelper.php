@@ -71,6 +71,20 @@ class ContentQueryHelper
     }
 
     /**
+     * The filtered tree only renders default-language pages, so a translation
+     * row in a result set would inflate the live count and the uid IN (...)
+     * list without ever showing up. Not part of createQueryBuilder(), because
+     * the translation lookups of the translations facet query pages for exactly
+     * those rows.
+     */
+    public function restrictToDefaultLanguage(QueryBuilder $queryBuilder): void
+    {
+        $queryBuilder->andWhere(
+            $queryBuilder->expr()->eq('sys_language_uid', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+        );
+    }
+
+    /**
      * Page UIDs that have at least one record of the given table.
      * Hidden records count (a page with five disabled elements is not empty).
      *
@@ -94,6 +108,9 @@ class ContentQueryHelper
             ->where($queryBuilder->expr()->gt($pageUidColumn, $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)));
         if (null !== $andWhere) {
             $queryBuilder->andWhere($andWhere);
+        }
+        if ('pages' === $table) {
+            $this->restrictToDefaultLanguage($queryBuilder);
         }
         foreach ($parameters as $name => $value) {
             // Array values NEED an explicit array parameter type - a plain
@@ -208,6 +225,7 @@ class ContentQueryHelper
             ->from('pages')
             ->where($queryBuilder->expr()->or(...$conditions))
             ->setMaxResults(self::TEXT_MATCH_LIMIT);
+        $this->restrictToDefaultLanguage($queryBuilder);
 
         return array_map(intval(...), $queryBuilder->executeQuery()->fetchFirstColumn());
     }

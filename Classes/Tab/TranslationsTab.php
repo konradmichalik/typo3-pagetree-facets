@@ -77,9 +77,6 @@ final class TranslationsTab extends AbstractPagesQueryTab
         $wantTranslated = 'translated' === $token->key;
 
         return $this->fetchPageUids($context, function (QueryBuilder $queryBuilder) use ($context, $languageIds, $wantTranslated): void {
-            $queryBuilder->andWhere(
-                $queryBuilder->expr()->eq('sys_language_uid', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
-            );
             $this->excludeNonContentDoktypes($queryBuilder);
 
             $terms = [];
