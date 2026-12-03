@@ -7,7 +7,7 @@ import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
 import { SeverityEnum } from '@typo3/backend/enum/severity.js';
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
-import { addFavorite, buildSaveFavoriteForm, favoriteRows, removeFavoriteAt } from '@konradmichalik/pagetree-facets/Filter/favorites.js';
+import { addFavorite, buildSaveFavoriteForm, favoriteRows, removeFavorite } from '@konradmichalik/pagetree-facets/Filter/favorites.js';
 import { renderField } from '@konradmichalik/pagetree-facets/Filter/fields.js';
 import { findFilterMatches } from '@konradmichalik/pagetree-facets/Filter/filter-search.js';
 import { clearable, decorativeIcon } from '@konradmichalik/pagetree-facets/Filter/form-controls.js';
@@ -781,7 +781,7 @@ class FacetsModal {
   #renderFavoriteChips() {
     this.#favoritesList.replaceChildren(...favoriteRows(this.#configuration.favorites ?? [], {
       onLoad: (tokenString) => this.#loadFavorite(tokenString),
-      onRemove: (index) => this.#removeFavorite(index),
+      onRemove: (tokenString) => this.#removeFavorite(tokenString),
     }));
   }
 
@@ -843,8 +843,8 @@ class FacetsModal {
     );
   }
 
-  async #removeFavorite(index) {
-    this.#adoptFavorites(await removeFavoriteAt(index));
+  async #removeFavorite(tokenString) {
+    this.#adoptFavorites(await removeFavorite(tokenString));
   }
 
   // Both endpoints answer with the complete new list, so the in-memory copy is
