@@ -194,16 +194,22 @@ final class ActivityTab extends AbstractPagesQueryTab
         $queryBuilder = $this->queryHelper->createQueryBuilder('sys_history', $context);
         $queryBuilder->getRestrictions()->removeAll();
         $queryBuilder
-            ->select('recuid')
+            ->select('history.recuid')
             ->distinct()
-            ->from('sys_history')
+            ->from('sys_history', 'history')
+            // recuid of a translation is the translation's own uid, which the
+            // tree never renders.
+            ->innerJoin('history', 'pages', 'page', (string) $queryBuilder->expr()->and(
+                $queryBuilder->expr()->eq('page.uid', $queryBuilder->quoteIdentifier('history.recuid')),
+                $queryBuilder->expr()->eq('page.sys_language_uid', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+            ))
             ->where(
-                $queryBuilder->expr()->eq('tablename', $queryBuilder->createNamedParameter('pages')),
-                $queryBuilder->expr()->eq('userid', $queryBuilder->createNamedParameter($userId, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('history.tablename', $queryBuilder->createNamedParameter('pages')),
+                $queryBuilder->expr()->eq('history.userid', $queryBuilder->createNamedParameter($userId, Connection::PARAM_INT)),
                 // Without this the two keys would be indistinguishable and "edited
                 // by" would also claim pages the user only ever created (and moves,
                 // deletes and stage changes on top).
-                $queryBuilder->expr()->eq('actiontype', $queryBuilder->createNamedParameter($actionType, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('history.actiontype', $queryBuilder->createNamedParameter($actionType, Connection::PARAM_INT)),
             );
 
         return array_map(intval(...), $queryBuilder->executeQuery()->fetchFirstColumn());
