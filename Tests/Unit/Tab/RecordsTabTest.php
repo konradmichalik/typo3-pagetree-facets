@@ -17,6 +17,7 @@ use KonradMichalik\PagetreeFacets\Api\FilterContext;
 use KonradMichalik\PagetreeFacets\Service\ContentQueryHelper;
 use KonradMichalik\PagetreeFacets\Tab\RecordsTab;
 use KonradMichalik\PagetreeFacets\Token\Token;
+use KonradMichalik\Ttt\Attribute\WithTca;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,24 +33,14 @@ use TYPO3\CMS\Core\Schema\SearchableSchemaFieldsCollector;
  */
 final class RecordsTabTest extends TestCase
 {
-    /** @var array<string, mixed>|null */
-    private ?array $originalTca = null;
-
-    protected function setUp(): void
-    {
-        $this->originalTca = $GLOBALS['TCA'] ?? null;
-    }
-
-    protected function tearDown(): void
-    {
-        $GLOBALS['TCA'] = $this->originalTca;
-    }
-
     #[Test]
+    #[WithTca('pages', [])]
+    #[WithTca('tt_content', [])]
+    #[WithTca('sys_category', [])]
+    #[WithTca('be_dashboards', [])]
+    #[WithTca('fe_groups', [])]
     public function coreTablesShareOneBucket(): void
     {
-        $GLOBALS['TCA'] = $this->fakeTca(['pages', 'tt_content', 'sys_category', 'be_dashboards', 'fe_groups']);
-
         $fields = $this->modalFields($this->createTab());
 
         self::assertCount(1, $fields);
@@ -61,9 +52,9 @@ final class RecordsTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tx_news_domain_model_news', [])]
     public function extensionTableBucketsUnderResolvedPackageTitle(): void
     {
-        $GLOBALS['TCA'] = $this->fakeTca(['tx_news_domain_model_news']);
         $newsPackage = $this->fakePackage('news', 'News');
 
         $fields = $this->modalFields($this->createTab([$newsPackage]));
@@ -74,13 +65,13 @@ final class RecordsTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tx_staticinfotables_country', [])]
     public function extensionKeyWithUnderscoresMatchesStrippedTablePrefix(): void
     {
         // Extension key "static_info_tables" -> table prefix "tx_staticinfotables_",
         // NOT "tx_static_info_tables_" - a naive split-on-underscore heuristic
         // would miss this. No title on the package -> label falls back to the
         // bare extension key.
-        $GLOBALS['TCA'] = $this->fakeTca(['tx_staticinfotables_country']);
         $package = $this->fakePackage('static_info_tables', null);
 
         $fields = $this->modalFields($this->createTab([$package]));
@@ -91,10 +82,9 @@ final class RecordsTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tx_totally_unknown_thing', [])]
     public function unmatchedTableFallsIntoOtherBucket(): void
     {
-        $GLOBALS['TCA'] = $this->fakeTca(['tx_totally_unknown_thing']);
-
         $fields = $this->modalFields($this->createTab());
 
         self::assertCount(1, $fields);
@@ -103,25 +93,24 @@ final class RecordsTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('pages', [])]
+    #[WithTca('sys_file_reference', ['ctrl' => ['hideTable' => true]])]
     public function hideTableIsStillRespectedAcrossAllBuckets(): void
     {
-        $GLOBALS['TCA'] = $this->fakeTca(['pages', 'sys_file_reference']);
-        $GLOBALS['TCA']['sys_file_reference']['ctrl']['hideTable'] = true;
-
         $fields = $this->modalFields($this->createTab());
 
         self::assertSame(['pages'], array_column($fields[0]['options'], 'value'));
     }
 
     #[Test]
+    #[WithTca('pages', [])]
+    #[WithTca('be_groups', ['ctrl' => ['rootLevel' => 1]])]
+    #[WithTca('sys_category', ['ctrl' => ['rootLevel' => -1]])]
     public function rootLevelOnlyTablesAreHiddenFromTheModal(): void
     {
         // be_groups lives on pid 0 only (rootLevel = 1) - it can never match
         // the pid > 0 record queries, so offering it would be a dead option.
         // rootLevel = -1 (both) tables can have records on pages and stay.
-        $GLOBALS['TCA'] = $this->fakeTca(['pages', 'be_groups', 'sys_category']);
-        $GLOBALS['TCA']['be_groups']['ctrl']['rootLevel'] = 1;
-        $GLOBALS['TCA']['sys_category']['ctrl']['rootLevel'] = -1;
 
         $fields = $this->modalFields($this->createTab());
 
@@ -129,9 +118,11 @@ final class RecordsTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tx_news_domain_model_news', [])]
+    #[WithTca('pages', [])]
+    #[WithTca('tx_news_domain_model_category', [])]
     public function bucketsAppearInFirstSeenTcaOrder(): void
     {
-        $GLOBALS['TCA'] = $this->fakeTca(['tx_news_domain_model_news', 'pages', 'tx_news_domain_model_category']);
         $newsPackage = $this->fakePackage('news', 'News');
 
         $fields = $this->modalFields($this->createTab([$newsPackage]));
@@ -202,21 +193,6 @@ final class RecordsTabTest extends TestCase
         $package->method('getPackageMetaData')->willReturn($metaData);
 
         return $package;
-    }
-
-    /**
-     * @param list<string> $tables
-     *
-     * @return array<string, mixed>
-     */
-    private function fakeTca(array $tables): array
-    {
-        $tca = [];
-        foreach ($tables as $table) {
-            $tca[$table] = ['ctrl' => ['title' => $table]];
-        }
-
-        return $tca;
     }
 
     /**
