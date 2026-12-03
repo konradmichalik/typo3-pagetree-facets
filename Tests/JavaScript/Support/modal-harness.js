@@ -179,8 +179,20 @@ export async function openModal({
     switch (url) {
       // Awaited, so a fixture may answer with a promise it resolves by hand -
       // which is how the token view's out-of-order responses are provoked.
-      case urls.configuration:
-        return { ...await configurationFor(payload.phrase), favorites: stored };
+      case urls.configuration: {
+        const configuration = { ...await configurationFor(payload.phrase), favorites: stored };
+        if (!payload.hydrate) {
+          return configuration;
+        }
+
+        // What the endpoint answers with when only the phrase-dependent state is wanted.
+        return {
+          tabs: configuration.tabs.map(({ identifier, state }) => ({ identifier, state })),
+          activeSite: configuration.activeSite,
+          pageScope: configuration.pageScope,
+          freetext: configuration.freetext,
+        };
+      }
       case urls.serialize:
         return { phrase: fakeSerialize(payload) };
       case urls.count:
