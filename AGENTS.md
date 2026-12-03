@@ -4,7 +4,7 @@
 
 TYPO3 extension `pagetree_facets` (`konradmichalik/typo3-pagetree-facets`). It adds a filterable page tree: tokens like `doktype:1 is:empty` typed into the backend page tree search field (or entered through a modal, `Ctrl/Cmd+Shift+L`) narrow the tree to matching pages. It hooks into the core `BeforePageTreeIsFilteredEvent` and exposes an extensible `FacetInterface` API so third parties can add facets the same way the built-in ones are registered.
 
-- PHP: `~8.2 || ~8.3 || ~8.4 || ~8.5`
+- PHP: `~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6`
 - TYPO3: `^13.4.0 || ^14.3.6` (`cms-core`, `cms-backend`)
 - Docs for users and integrators: `Documentation/` (`USAGE.md`, `CONFIGURATION.md`, `EXTENDING.md`, `LIMITATIONS.md`)
 
@@ -44,13 +44,13 @@ Development runs in DDEV.
 
 ## Testing
 
-- `ddev composer test:unit` runs PHPUnit unit tests (`phpunit.xml`), `ddev composer test` is an alias
-- `ddev composer test:functional` runs functional tests (`phpunit.functional.xml`)
+- `ddev composer test:unit` runs PHPUnit unit tests (`phpunit.xml`)
+- `ddev composer test:functional` runs functional tests (`phpunit.functional.xml`), `ddev composer test` runs both suites
 - `ddev composer test:coverage` runs both suites with coverage and merges the reports with `phpcov`
 - Single file: `ddev exec vendor/bin/phpunit -c phpunit.xml Tests/Unit/Token/TokenParserTest.php`
 - `ddev npm ci` then `ddev npm run test:js` runs Vitest with jsdom (`vitest.config.js`), `test:js:coverage` adds coverage. Modules importing `@typo3/*` need a stub under `Tests/JavaScript/Stubs/typo3/`
 - E2E: `ddev exec npm ci`, `ddev exec npx playwright install chromium`, then `ddev exec npx playwright test`. It must run inside the container and needs the TYPO3 instance from `ddev install`. `TYPO3_VERSION=13` selects the v13 instance
-- CI: `tests.yml` runs PHP 8.2 to 8.5 against TYPO3 13.4, 14.0 and 14.3 with highest and lowest dependencies, plus the Vitest suite. `e2e.yml` runs Playwright per TYPO3 version inside DDEV
+- CI: `tests.yml` runs PHP 8.2 to 8.6 against TYPO3 13.4 and 14.3 with highest and lowest dependencies, plus the Vitest suite. `e2e.yml` runs Playwright per TYPO3 version inside DDEV
 
 ## Code style and static analysis
 
