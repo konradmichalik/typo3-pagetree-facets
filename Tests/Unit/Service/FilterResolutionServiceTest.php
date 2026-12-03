@@ -154,13 +154,59 @@ final class FilterResolutionServiceTest extends TestCase
         self::assertSame(2, $service->count($tokens, $context));
     }
 
+    #[Test]
+    public function resolutionStopsAtTheFirstCriterionWithoutAnyMatch(): void
+    {
+        // Every further criterion would be ANDed with an empty set.
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::once())->method('getMatchingPageUids')->with('nothing')->willReturn([]);
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve(
+            [new Token(Token::FREETEXT, ['nothing'], 'nothing'), new Token(Token::FREETEXT, ['other'], 'other')],
+            $this->createContext(),
+        );
+
+        self::assertSame([], $uids);
+    }
+
+    #[Test]
+    public function onlyTheFirstTwentyFiveCriteriaOfAPhraseAreResolved(): void
+    {
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::exactly(25))->method('getMatchingPageUids')->willReturn([10, 20]);
+        $tokens = array_map(
+            static fn (int $number): Token => new Token(Token::FREETEXT, ['word'.$number], 'word'.$number),
+            range(1, 30),
+        );
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve($tokens, $this->createContext());
+
+        self::assertSame([10, 20], $uids);
+    }
+
+    #[Test]
+    public function unknownTokensDoNotCountTowardsTheCriteriaCap(): void
+    {
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::once())->method('getMatchingPageUids')->with('solar')->willReturn([10]);
+        $tokens = array_map(
+            static fn (int $number): Token => new Token('bogus', [(string) $number], 'bogus:'.$number),
+            range(1, 30),
+        );
+        $tokens[] = new Token(Token::FREETEXT, ['solar'], 'solar');
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve($tokens, $this->createContext());
+
+        self::assertSame([10], $uids);
+    }
+
     /**
      * @param array<string, list<int>> $siteMap
      * @param array<string, list<int>> $freetextUids
      * @param array<int, int>          $pidMap
      * @param list<int>                $doktypeUids
      */
-    private function createService(array $siteMap = [], array $freetextUids = [], array $pidMap = [], array $doktypeUids = [10, 20, 30, 40]): FilterResolutionService
+    private function createService(array $siteMap = [], array $freetextUids = [], array $pidMap = [], array $doktypeUids = [10, 20, 30, 40], ?ContentQueryHelper $queryHelper = null): FilterResolutionService
     {
         // Auto-generate pidMap from siteMap when not explicitly provided
         if ([] === $pidMap && [] !== $siteMap) {
@@ -188,10 +234,12 @@ final class FilterResolutionServiceTest extends TestCase
             $extensionConfigurationStub,
         );
 
-        $queryHelper = self::createStub(ContentQueryHelper::class);
-        $queryHelper->method('getMatchingPageUids')->willReturnCallback(
-            static fn (string $needle): array => $freetextUids[$needle] ?? [],
-        );
+        if (null === $queryHelper) {
+            $queryHelper = self::createStub(ContentQueryHelper::class);
+            $queryHelper->method('getMatchingPageUids')->willReturnCallback(
+                static fn (string $needle): array => $freetextUids[$needle] ?? [],
+            );
+        }
 
         $ancestry = self::createStub(PageAncestryService::class);
         $ancestry->method('buildPidMap')->willReturn($pidMap);
