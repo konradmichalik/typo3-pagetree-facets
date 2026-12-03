@@ -23,6 +23,7 @@
 			<trans-unit id="pagetreeFacets.modal.matchCount.zero"><source>No matching pages</source><target>Keine übereinstimmenden Seiten</target></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.matchCount.one"><source>1 matching page</source><target>1 übereinstimmende Seite</target></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.matchCount.other"><source>%d matching pages</source><target>%d übereinstimmende Seiten</target></trans-unit>
+			<trans-unit id="pagetreeFacets.modal.matchCount.truncated"><source>%d+ matching pages</source><target>%d+ übereinstimmende Seiten</target></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.pendingConfirm.title"><source>Selection not applied</source><target>Auswahl nicht angewendet</target></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.pendingConfirm.message"><source>You picked filter criteria but never applied them, so the page tree is unchanged.</source><target>Du hast Filterkriterien ausgewählt, diese aber nicht angewendet, sodass der Seitenbaum unverändert bleibt.</target></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.pendingConfirm.apply"><source>Apply &amp; close</source><target>Anwenden &amp; schließen</target></trans-unit>

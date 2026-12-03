@@ -16,6 +16,7 @@ namespace KonradMichalik\PagetreeFacets\Service;
 use KonradMichalik\PagetreeFacets\Api\{FacetInterface, FilterContext};
 use KonradMichalik\PagetreeFacets\Token\Token;
 
+use function array_slice;
 use function count;
 
 /**
@@ -33,6 +34,12 @@ use function count;
  */
 final readonly class FilterResolutionService
 {
+    /**
+     * The core binds the UIDs as one array parameter, twice in a workspace, and the
+     * statement fails above the placeholder limit (about 32,000 on SQLite).
+     */
+    private const MAX_UIDS = 30000;
+
     public function __construct(
         private FacetRegistry $facetRegistry,
         private SiteScopeService $siteScopeService,
@@ -79,13 +86,40 @@ final readonly class FilterResolutionService
     }
 
     /**
+     * resolve() cut to the ceiling, so the tree and the live count agree on one list.
+     *
      * @param list<Token> $tokens
+     *
+     * @return array{uids: list<int>, truncated: bool}|null
      */
-    public function count(array $tokens, FilterContext $context): ?int
+    public function resolveWithinLimit(array $tokens, FilterContext $context): ?array
     {
         $uids = $this->resolve($tokens, $context);
+        if (null === $uids) {
+            return null;
+        }
 
-        return null === $uids ? null : count($uids);
+        $limit = $context->workspaceId > 0 ? intdiv(self::MAX_UIDS, 2) : self::MAX_UIDS;
+        if (count($uids) <= $limit) {
+            return ['uids' => $uids, 'truncated' => false];
+        }
+
+        // Sorted, so the same phrase always keeps the same pages.
+        sort($uids);
+
+        return ['uids' => array_slice($uids, 0, $limit), 'truncated' => true];
+    }
+
+    /**
+     * @param list<Token> $tokens
+     *
+     * @return array{count: int, truncated: bool}|null
+     */
+    public function count(array $tokens, FilterContext $context): ?array
+    {
+        $result = $this->resolveWithinLimit($tokens, $context);
+
+        return null === $result ? null : ['count' => count($result['uids']), 'truncated' => $result['truncated']];
     }
 
     /**

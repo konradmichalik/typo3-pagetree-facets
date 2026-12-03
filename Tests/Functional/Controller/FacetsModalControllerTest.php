@@ -312,6 +312,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         $payload = $this->decode($this->subject->count($request));
 
         self::assertSame(5, $payload['count']);
+        self::assertFalse($payload['truncated']);
     }
 
     #[Test]

@@ -16,7 +16,7 @@ namespace KonradMichalik\PagetreeFacets\Tests\Unit\EventListener;
 use KonradMichalik\PagetreeFacets\Api\{FacetInterface, FilterContext};
 use KonradMichalik\PagetreeFacets\EventListener\PageTreeFilterListener;
 use KonradMichalik\PagetreeFacets\Service\MatchedPageRegistry;
-use KonradMichalik\PagetreeFacets\Tests\Unit\Fixture\BuildsTreeFilterResolver;
+use KonradMichalik\PagetreeFacets\Tests\Unit\Fixture\{BuildsTreeFilterResolver, StubFacet};
 use KonradMichalik\PagetreeFacets\Token\Token;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -78,6 +78,28 @@ final class PageTreeFilterListenerTest extends TestCase
         // The core LIKE parts were built against the full token phrase and
         // must be neutralized once we applied our own result.
         self::assertSame('1=0', (string) $event->searchParts);
+    }
+
+    #[Test]
+    public function aResultAboveTheCeilingIsCutBeforeItReachesTheCore(): void
+    {
+        $event = $this->createEvent('doktype:1');
+        $this->createListener([], [], [], new StubFacet('doktype', ['doktype'], ['doktype:1' => range(1, 30001)]))($event);
+
+        self::assertCount(30000, $event->searchUids);
+    }
+
+    #[Test]
+    public function theCeilingFollowsTheWorkspaceOfTheBackendUser(): void
+    {
+        $backendUser = $this->createBackendUser();
+        $backendUser->workspace = 1;
+        $GLOBALS['BE_USER'] = $backendUser;
+        $event = $this->createEvent('doktype:1');
+
+        $this->createListener([], [], [], new StubFacet('doktype', ['doktype'], ['doktype:1' => range(1, 15001)]))($event);
+
+        self::assertCount(15000, $event->searchUids);
     }
 
     #[Test]
