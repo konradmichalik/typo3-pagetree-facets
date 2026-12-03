@@ -13,6 +13,9 @@ jobs:
       php-versions: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
       typo3-versions: '["13.4", "14.3"]'
       dependencies: '["highest", "lowest"]'
+      # version-bumper (require-dev) caps PHP at 8.5. Drop this once
+      # eliashaeussler/version-bumper#183 is released.
+      exclude: '[{"php-version": "8.6"}]'
 
   # Separate from the reusable TYPO3 workflow above, which only takes PHP and
   # TYPO3 inputs.
