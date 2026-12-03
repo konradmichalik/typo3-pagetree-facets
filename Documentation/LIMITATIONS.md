@@ -8,6 +8,10 @@
   (e.g. `is:empty site:main` on an installation with thousands of empty pages)
   resolves one rootline per matched page; pair it with a narrower criterion if it
   ever feels slow.
+- **A phrase applies at most 25 criteria.** Every criterion costs at least one
+  query, so criteria beyond the 25th are ignored, the way unknown tokens are.
+  Resolution also stops at the first criterion without any match, the result is
+  empty then whatever follows.
 - **`layout:` matches the layout set on the page itself, not the effective one.**
   A page that leaves `backend_layout` empty and only inherits a parent's
   `backend_layout_next_level` is not a match. Resolving inheritance would mean
