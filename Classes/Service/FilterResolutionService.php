@@ -40,6 +40,12 @@ final readonly class FilterResolutionService
      */
     private const MAX_UIDS = 30000;
 
+    /**
+     * Every criterion costs at least one query and a phrase is free user input.
+     * Counts resolved criteria, unknown tokens cost nothing. The rest is ignored.
+     */
+    private const MAX_CRITERIA = 25;
+
     public function __construct(
         private FacetRegistry $facetRegistry,
         private SiteScopeService $siteScopeService,
@@ -154,7 +160,7 @@ final readonly class FilterResolutionService
      *
      * @param list<Token> $tokens
      *
-     * @return list<list<int>>
+     * @return list<list<int>> [[]] when a criterion matched nothing, [] without any criterion
      */
     private function resolveUidSets(array $tokens, FilterContext $context): array
     {
@@ -171,8 +177,16 @@ final readonly class FilterResolutionService
             }
             $seen[$token->raw] = true;
             $uids = $this->resolveToken($token, $facetByKey, $context);
-            if (null !== $uids) {
-                $uidSets[] = $uids;
+            if (null === $uids) {
+                continue;
+            }
+            // ANDed with an empty set, every remaining criterion stays empty.
+            if ([] === $uids) {
+                return [[]];
+            }
+            $uidSets[] = $uids;
+            if (self::MAX_CRITERIA === count($uidSets)) {
+                break;
             }
         }
 

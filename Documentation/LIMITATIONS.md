@@ -8,6 +8,10 @@
   (e.g. `is:empty site:main` on an installation with thousands of empty pages)
   resolves one rootline per matched page; pair it with a narrower criterion if it
   ever feels slow.
+- **A phrase applies at most 25 criteria.** Every criterion costs at least one
+  query, so criteria beyond the 25th are ignored, the way unknown tokens are.
+  Resolution also stops at the first criterion without any match, the result is
+  empty then whatever follows.
 - **The tree shows at most 30,000 matches, 15,000 in a workspace.** The core binds
   the matching UIDs as one array parameter, and the statement fails once the
   placeholder limit of the database is exceeded. A broader result is cut to the

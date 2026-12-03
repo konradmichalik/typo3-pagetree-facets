@@ -51,6 +51,7 @@ abstract class AbstractPagesQueryOption implements FilterOptionInterface
         $queryBuilder = $this->queryHelper->createQueryBuilder('pages', $context);
         $queryBuilder->select('uid')->from('pages');
         $constrain($queryBuilder);
+        $this->queryHelper->restrictToDefaultLanguage($queryBuilder);
 
         return array_map(intval(...), $queryBuilder->executeQuery()->fetchFirstColumn());
     }

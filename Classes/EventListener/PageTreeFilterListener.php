@@ -34,7 +34,10 @@ use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
  * {@see \TYPO3\CMS\Backend\Tree\Repository\PageTreeRepository::getNodeRecords()}).
  * We therefore run AFTER the core's own listeners (they mutate $searchParts
  * and $searchUids during the same dispatch), overwrite $searchUids with our
- * intersection result and neutralize the core LIKE parts in $searchParts.
+ * intersection result and neutralize the core LIKE parts in $searchParts. The
+ * ordering names both core listeners that add UIDs: the translated-pages filter
+ * appends the parents of matching translations, which our overwrite would
+ * otherwise only discard when it happens to be registered first.
  *
  * The event does not exist before v14, which is what the whole
  * Compatibility\V13 namespace is about.
@@ -43,7 +46,7 @@ use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
  */
 #[AsEventListener(
     identifier: 'pagetree-facets/filter',
-    after: 'page-tree-wildcard-alias-filter',
+    after: 'page-tree-wildcard-alias-filter, page-tree-translated-pages-filter',
 )]
 final readonly class PageTreeFilterListener
 {
