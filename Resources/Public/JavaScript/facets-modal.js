@@ -1482,7 +1482,7 @@ class FacetsModal {
   // triggers the reverse (form -> field) sync.
   async #reflectTokenQuery() {
     const seq = ++this.#reflectSeq;
-    const configuration = await this.#requestConfiguration(this.#tokenField.value);
+    const configuration = await this.#hydrateConfiguration(this.#tokenField.value);
     // A newer keystroke won, or token view was left while the request was in
     // flight - either way this response is stale.
     if (seq !== this.#reflectSeq || !this.#tokenMode) {
@@ -1497,6 +1497,27 @@ class FacetsModal {
       .get();
 
     return response.resolve();
+  }
+
+  // The vocabulary loaded on open does not change while the modal is open, so a
+  // typed phrase only needs the state it decides. The one exception is the site
+  // scope: the language options depend on it, a changed scope reloads everything.
+  async #hydrateConfiguration(phrase) {
+    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_configuration)
+      .withQueryArguments({ phrase, hydrate: 1 })
+      .get();
+    const hydration = await response.resolve();
+    if ((hydration.activeSite ?? null) !== (this.#configuration.activeSite ?? null)) {
+      return this.#requestConfiguration(phrase);
+    }
+    const states = new Map(hydration.tabs.map((tab) => [tab.identifier, tab.state]));
+
+    return {
+      ...this.#configuration,
+      tabs: this.#configuration.tabs.map((tab) => ({ ...tab, state: states.get(tab.identifier) ?? {} })),
+      pageScope: hydration.pageScope,
+      freetext: hydration.freetext,
+    };
   }
 
   // Replace the hydrated state wholesale and bring every derived surface with
