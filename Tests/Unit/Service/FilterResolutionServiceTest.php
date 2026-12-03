@@ -62,7 +62,7 @@ final class FilterResolutionServiceTest extends TestCase
     #[Test]
     public function countReturnsTheSizeOfTheResolvedResult(): void
     {
-        self::assertSame(2, $this->createService()->count(
+        self::assertSame(['count' => 2, 'truncated' => false], $this->createService()->count(
             [new Token('doktype', ['1'], 'doktype:1'), new Token('is', ['empty'], 'is:empty')],
             $this->createContext(),
         ));
@@ -151,7 +151,74 @@ final class FilterResolutionServiceTest extends TestCase
         $context = $this->createContext();
 
         self::assertSame([10, 20], $service->resolve($tokens, $context));
-        self::assertSame(2, $service->count($tokens, $context));
+        self::assertSame(['count' => 2, 'truncated' => false], $service->count($tokens, $context));
+    }
+
+    #[Test]
+    public function aResultAboveTheCeilingIsCutToIt(): void
+    {
+        $result = $this->createService([], [], [], range(1, 30001))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertCount(30000, $result['uids']);
+        self::assertTrue($result['truncated']);
+    }
+
+    #[Test]
+    public function theCutKeepsTheLowestUidsWhateverOrderTheFacetReturnedThem(): void
+    {
+        $result = $this->createService([], [], [], array_reverse(range(1, 30001)))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertSame(1, $result['uids'][0]);
+        self::assertSame(30000, $result['uids'][29999]);
+    }
+
+    #[Test]
+    public function aResultAtTheCeilingIsNotTruncated(): void
+    {
+        $result = $this->createService([], [], [], range(1, 30000))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertCount(30000, $result['uids']);
+        self::assertFalse($result['truncated']);
+    }
+
+    #[Test]
+    public function theCeilingIsHalvedInAWorkspace(): void
+    {
+        // The core binds the list twice when a workspace is active.
+        $service = $this->createService([], [], [], range(1, 15001));
+        $tokens = [new Token('doktype', ['1'], 'doktype:1')];
+
+        $inWorkspace = $service->resolveWithinLimit($tokens, $this->createContext(null, 1));
+        $live = $service->resolveWithinLimit($tokens, $this->createContext());
+
+        self::assertNotNull($inWorkspace);
+        self::assertCount(15000, $inWorkspace['uids']);
+        self::assertTrue($inWorkspace['truncated']);
+        self::assertNotNull($live);
+        self::assertFalse($live['truncated']);
+    }
+
+    #[Test]
+    public function countReportsTheCeilingAndThatTheResultWasCut(): void
+    {
+        $count = $this->createService([], [], [], range(1, 30001))->count(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertSame(['count' => 30000, 'truncated' => true], $count);
     }
 
     #[Test]
@@ -289,13 +356,13 @@ final class FilterResolutionServiceTest extends TestCase
         return $siteFinder;
     }
 
-    private function createContext(?string $siteIdentifier = null): FilterContext
+    private function createContext(?string $siteIdentifier = null, int $workspaceId = 0): FilterContext
     {
         $backendUser = self::createStub(BackendUserAuthentication::class);
         $backendUser->method('getTSConfig')->willReturn([]);
         $backendUser->method('isAdmin')->willReturn(true);
-        $backendUser->workspace = 0;
+        $backendUser->workspace = $workspaceId;
 
-        return new FilterContext($backendUser, 0, $siteIdentifier);
+        return new FilterContext($backendUser, $workspaceId, $siteIdentifier);
     }
 }

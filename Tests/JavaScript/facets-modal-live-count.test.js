@@ -70,6 +70,18 @@ describe('when the setting is on', () => {
     expect(matchCount(modal).hidden).toBe(false);
   });
 
+  it('shows a count that hit the ceiling as "N+"', async () => {
+    enableLivePreviewCount();
+    const { modal } = await openModal({
+      phrase: 'doktype:1',
+      count: 30000,
+      truncated: true,
+      configuration: hydratingDoktypeFixture('doktype:1'),
+    });
+
+    await expect.poll(() => matchCount(modal)?.textContent).toBe('30000+ matching pages');
+  });
+
   it('does not flash the skeleton on open before the initial count settles', async () => {
     enableLivePreviewCount();
     const { modal } = await openModal({ phrase: 'doktype:1', count: 4, configuration: hydratingDoktypeFixture('doktype:1') });

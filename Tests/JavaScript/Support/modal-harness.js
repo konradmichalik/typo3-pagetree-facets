@@ -156,7 +156,8 @@ export function resetHarness() {
  * assertion about chips or the Apply button means anything.
  *
  * @param {{phrase?: string, pageId?: number|null, configuration?: object|Function,
- *   favorites?: Array, onApply?: Function, show?: boolean}} options - `configuration`
+ *   favorites?: Array, count?: number|null|Function, truncated?: boolean, onApply?: Function,
+ *   show?: boolean}} options - `configuration`
  *   may be a function of the requested phrase, which is what the token view needs.
  *   `show: false` skips the 'typo3-modal-shown' dispatch, for the handful of tests
  *   about the narrow window before it - baseline/#resetButton/#pendingNotice are
@@ -170,6 +171,7 @@ export async function openModal({
   configuration = configurationFixture(),
   favorites = [],
   count = null,
+  truncated = false,
   onApply = vi.fn(),
   show = true,
 } = {}) {
@@ -184,7 +186,7 @@ export async function openModal({
       case urls.serialize:
         return { phrase: fakeSerialize(payload) };
       case urls.count:
-        return { count: 'function' === typeof count ? await count(payload) : count };
+        return { count: 'function' === typeof count ? await count(payload) : count, truncated };
       case urls.favoriteAdd:
         // `criteria` is the server's resolved summary of the phrase (see
         // PhraseSummaryService); its exact wording is that service's business,

@@ -114,7 +114,7 @@ final readonly class FacetsModalController
             '' !== $siteIdentifier ? $siteIdentifier : null,
         );
 
-        return new JsonResponse(['count' => $this->filterResolutionService->count($tokens, $context)]);
+        return new JsonResponse($this->filterResolutionService->count($tokens, $context) ?? ['count' => null]);
     }
 
     public function addFavorite(ServerRequestInterface $request): JsonResponse

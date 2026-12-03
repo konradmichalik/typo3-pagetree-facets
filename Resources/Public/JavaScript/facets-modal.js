@@ -1003,10 +1003,11 @@ class FacetsModal {
     clearTimeout(this.#countLoadingTimer);
     this.#countLoadingTimer = window.setTimeout(() => this.#showCountLoading(seq), 10);
     let count;
+    let truncated;
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_count)
         .post(this.#collectFormState());
-      ({ count } = await response.resolve());
+      ({ count, truncated } = await response.resolve());
     } catch {
       // network/parse failure - keep the last known count on screen, no error
       // surfaced. Only touch the shared timer/notice if no newer call has
@@ -1031,7 +1032,7 @@ class FacetsModal {
       return;
     }
     this.#countNotice.hidden = false;
-    this.#countTextSpan.textContent = this.#matchCountLabel(count);
+    this.#countTextSpan.textContent = this.#matchCountLabel(count, truncated);
   }
 
   // Two call sites: #scheduleCountRefresh() calls it immediately, synchronously
@@ -1068,7 +1069,10 @@ class FacetsModal {
     this.#countTextSpan.hidden = false;
   }
 
-  #matchCountLabel(count) {
+  #matchCountLabel(count, truncated = false) {
+    if (truncated) {
+      return (TYPO3.lang?.['pagetreeFacets.modal.matchCount.truncated'] ?? '%d+ matching pages').replace('%d', count);
+    }
     if (0 === count) {
       return TYPO3.lang?.['pagetreeFacets.modal.matchCount.zero'] ?? 'No matching pages';
     }

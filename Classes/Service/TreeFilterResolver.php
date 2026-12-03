@@ -75,10 +75,11 @@ final readonly class TreeFilterResolver
             $this->extractSiteScope($tokens),
         );
 
-        $uids = $this->filterResolutionService->resolve($tokens, $context);
-        if (null === $uids) {
+        $result = $this->filterResolutionService->resolveWithinLimit($tokens, $context);
+        if (null === $result) {
             return null; // only unknown/scope tokens -> behave like core
         }
+        $uids = $result['uids'];
 
         // Hand the hit list to the rendering phase before the caller turns it
         // into whatever its core API needs - by then the no-match substitutions
