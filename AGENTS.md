@@ -59,6 +59,8 @@ Development runs in DDEV.
 - The `cgl` GitHub workflow runs the checks on every push
 - Read the current time from the injected `Context` date aspect (`FavoriteService`, `ActivityTab`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
 - `final_public_method_for_abstract_class` is disabled in `Tests/CGL/.php-cs-fixer.php`: subclasses override the getters of the abstract option and tab classes on purpose, see the `finalInAbstractClass` baseline entries
+- PHPStan also runs `shipmonk/dead-code-detector` with the TYPO3 entry points from `konradmichalik/phpstan-typo3-dead-code`. Members only called from configuration count as used when `Configuration/` and `ext_localconf.php` are analysed. Public API that nothing in the repository calls gets `@api`
+- The `ttt.directGlobalState` rule from `konradmichalik/ttt` reports direct `$GLOBALS` assignments, `putenv()` and `GeneralUtility::setSingletonInstance()`/`addInstance()` in unit tests. Use the matching ttt attribute, such as `#[WithTca]` or `#[WithEnvVar]`. Exceptions are listed in `Tests/CGL/phpstan.neon`
 - Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
