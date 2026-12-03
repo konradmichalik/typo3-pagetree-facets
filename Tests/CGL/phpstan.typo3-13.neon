@@ -9,6 +9,7 @@ parameters:
 			identifier: class.notFound
 			paths:
 				- ../../Classes/EventListener/PageTreeFilterListener.php
+				- ../Functional/EventListener/PageTreeFilterListenerOrderTest.php
 				- ../Functional/EventListener/PageTreeFilterListenerTest.php
 				- ../Unit/EventListener/PageTreeFilterListenerTest.php
 		-
