@@ -39,8 +39,9 @@
 		"konradmichalik/ttt": "^0.9.0",
 		"phpunit/phpcov": "^10.0.1 || ^11.0.4 || ^12.0 || ^13.1.0",
 		"phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
-		"typo3/cms-base-distribution": "^13.4.0 || ^14.3.0",
+		"typo3/cms-base-distribution": "^13.4 || ^14.3",
 		"typo3/cms-form": "^13.4.0 || ^14.3.6",
+		"typo3/cms-lowlevel": "^13.4 || ^14.3",
 		"typo3/cms-seo": "^13.4.0 || ^14.3.6",
 		"typo3/testing-framework": "^9.5 || ^10.0"
 	},
@@ -82,19 +83,24 @@
 		"post-install-cmd": [
 			"@cgl install"
 		],
+		"post-update-cmd": [
+			"@cgl install"
+		],
 		"cgl": "@composer -d Tests/CGL --",
 		"test": [
 			"@test:unit",
 			"@test:functional"
 		],
 		"test:coverage": [
+			"@test:coverage:clean",
 			"@test:coverage:unit",
 			"@test:coverage:functional",
 			"@test:coverage:merge"
 		],
-		"test:coverage:functional": "phpunit -c phpunit.functional.xml",
-		"test:coverage:merge": "phpcov merge --clover .Build/coverage/clover.xml --html .Build/coverage/html --text php://stdout .Build/coverage/raw",
-		"test:coverage:unit": "phpunit -c phpunit.xml",
+		"test:coverage:clean": "rm -rf .Build/coverage",
+		"test:coverage:functional": "phpunit -c phpunit.functional.xml --coverage-php .Build/coverage/php/functional.cov",
+		"test:coverage:merge": "phpcov merge --clover .Build/coverage/clover.xml --html .Build/coverage/html --text php://stdout .Build/coverage/php",
+		"test:coverage:unit": "phpunit -c phpunit.xml --coverage-php .Build/coverage/php/unit.cov",
 		"test:functional": "phpunit -c phpunit.functional.xml --no-coverage",
 		"test:unit": "phpunit -c phpunit.xml --no-coverage"
 	}

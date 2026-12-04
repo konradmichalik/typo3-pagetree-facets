@@ -1,5 +1,7 @@
 # Extending
 
+Back to [documentation overview](README.md).
+
 There are two extension points, and the smaller one is usually the one you want:
 
 - **A single option in an existing facet**: one more value under a token key that
