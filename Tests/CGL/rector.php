@@ -19,24 +19,23 @@ use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
-use Ssch\TYPO3Rector\TYPO314\v0\MigrateLabelReferenceToDomainSyntaxRector;
 
 $rootPath = dirname(__DIR__, 2);
 
 return RectorConfig::configure()
-    ->withPaths([
+    ->withPaths(array_filter([
         $rootPath.'/Classes',
         $rootPath.'/Configuration',
         $rootPath.'/ext_emconf.php',
-        $rootPath.'/ext_localconf.php',
+        is_file($rootPath.'/ext_localconf.php') ? $rootPath.'/ext_localconf.php' : null,
         $rootPath.'/Tests/Unit',
         $rootPath.'/Tests/Functional',
-    ])
+    ]))
     ->withPhpVersion(PhpVersion::PHP_82)
     ->withSets([
         Typo3SetList::CODE_QUALITY,
         Typo3SetList::GENERAL,
-        Typo3LevelSetList::UP_TO_TYPO3_14,
+        Typo3LevelSetList::UP_TO_TYPO3_13,
         LevelSetList::UP_TO_PHP_82,
     ])
     ->withPHPStanConfigs([
@@ -51,17 +50,10 @@ return RectorConfig::configure()
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])
     ->withSkip([
-        __DIR__.'/**/Configuration/ExtensionBuilder/*',
         NameImportingPostRector::class => [
             'ext_localconf.php',
             'ext_tables.php',
-            'ClassAliasMap.php',
         ],
-        // Domain-syntax label references (e.g. "extkey.tree:tree.match") are a
-        // v14-only core feature; v13's sL() returns anything without an LLL:
-        // prefix verbatim instead of resolving it. This extension supports both
-        // majors from one code base, so the classic LLL:EXT: paths must stay.
-        MigrateLabelReferenceToDomainSyntaxRector::class,
     ])
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)

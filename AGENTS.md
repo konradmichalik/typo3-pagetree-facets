@@ -4,9 +4,8 @@
 
 TYPO3 extension `pagetree_facets` (`konradmichalik/typo3-pagetree-facets`). It adds a filterable page tree: tokens like `doktype:1 is:empty` typed into the backend page tree search field (or entered through a modal, `Ctrl/Cmd+Shift+L`) narrow the tree to matching pages. It hooks into the core `BeforePageTreeIsFilteredEvent` and exposes an extensible `FacetInterface` API so third parties can add facets the same way the built-in ones are registered.
 
-- PHP: `~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6`
-- TYPO3: `^13.4.0 || ^14.3.6` (`cms-core`, `cms-backend`)
-- Docs for users and integrators: `Documentation/` (`USAGE.md`, `CONFIGURATION.md`, `EXTENDING.md`, `LIMITATIONS.md`)
+- Supported PHP and TYPO3 versions: `require` in `composer.json`
+- Docs for users and integrators: `docs/` (`usage.md`, `configuration.md`, `extending.md`, `limitations.md`), indexed in `docs/README.md`
 
 ## Structure
 
@@ -23,6 +22,7 @@ TYPO3 extension `pagetree_facets` (`konradmichalik/typo3-pagetree-facets`). It a
 - `Resources/Private/Language/` `locallang.xlf` (shipped inline to the client, keep server-only labels out), `locallang_settings.xlf` (`ext_conf_template.txt` labels, each reads `Title: Description`), `locallang_tree.xlf`; each has a `de.` counterpart, keep their unit ids in sync
 - `Tests/Unit/`, `Tests/Functional/`, `Tests/JavaScript/`, `Tests/Playwright/`
 - `Tests/Functional/Fixtures/Extensions/` local-only fixture extensions: `example_tab` (third-party facet example) and `demo_content` (seeds demo pages)
+- `.ddev/` and `Tests/Acceptance/Fixtures/`: files listed in `.ddev/addon-metadata/typo3-multi-version-extension/manifest.yaml` belong to the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension` and are never edited by hand. `config.yaml`, `docker-compose.zz-project.yaml` and the other files outside the manifest are the project's own
 - `Tests/CGL/` separate Composer project with linters, PHPStan and Rector. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
 
 ## Architecture notes
@@ -40,7 +40,7 @@ Development runs in DDEV.
 - `ddev start` and `ddev composer install` set up the project
 - `ddev install 14` (or `13`, `all`) sets up a TYPO3 instance, `ddev launch` opens it
 - `ddev 14 typo3 cache:flush` runs TYPO3 commands, `ddev all typo3 database:updateschema` runs them on all instances
-- `ddev cgl lint` and `ddev cgl fix` run and fix all linters, `ddev cgl sca` runs PHPStan, `ddev cgl analyze` runs the dependency analyser, `ddev cgl migration` runs Rector
+- `ddev cgl lint` and `ddev cgl fix` run and fix all linters, `ddev cgl sca` runs PHPStan, `ddev cgl lint:language` validates the XLF files, `ddev cgl analyze` runs the dependency analyser, `ddev cgl migration` runs Rector
 
 ## Testing
 
@@ -50,13 +50,14 @@ Development runs in DDEV.
 - Single file: `ddev exec vendor/bin/phpunit -c phpunit.xml Tests/Unit/Token/TokenParserTest.php`
 - `ddev npm ci` then `ddev npm run test:js` runs Vitest with jsdom (`vitest.config.js`), `test:js:coverage` adds coverage. Modules importing `@typo3/*` need a stub under `Tests/JavaScript/Stubs/typo3/`
 - E2E: `ddev exec npm ci`, `ddev exec npx playwright install chromium`, then `ddev exec npx playwright test`. It must run inside the container and needs the TYPO3 instance from `ddev install`. `TYPO3_VERSION=13` selects the v13 instance
-- CI: `tests.yml` runs PHP 8.2 to 8.6 against TYPO3 13.4 and 14.3 with highest and lowest dependencies, plus the Vitest suite. `e2e.yml` runs Playwright per TYPO3 version inside DDEV
+- Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs fail on warnings and risky tests
+- CI: `tests.yml` runs the PHP and TYPO3 versions listed there (PHP 8.6 excluded until version-bumper allows it) with highest and lowest dependencies, plus the Vitest suite. `e2e.yml` runs Playwright per TYPO3 version inside DDEV
 
 ## Code style and static analysis
 
-- PHP CS Fixer, PHPStan level 8 (with baseline), Rector, `composer normalize`, EditorConfig lint and `composer-dependency-analyser`, all configured in `Tests/CGL/`
+- PHP CS Fixer, PHPStan level 8 (exceptions below the marked line in `Tests/CGL/phpstan.neon` with a comment, the baseline is a last resort), Rector, `composer normalize`, EditorConfig lint (whole repository), language file validation and `composer-dependency-analyser`, all configured in `Tests/CGL/`
 - Use `ddev cgl` instead of calling vendor binaries from the repository root
-- The `cgl` GitHub workflow runs the checks on every push
+- The `cgl` GitHub workflow runs the checks on pushes to `main` and Renovate branches and on pull requests
 - Read the current time from the injected `Context` date aspect (`FavoriteService`, `ActivityTab`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
 - `final_public_method_for_abstract_class` is disabled in `Tests/CGL/.php-cs-fixer.php`: subclasses override the getters of the abstract option and tab classes on purpose, see the `finalInAbstractClass` baseline entries
 - PHPStan also runs `shipmonk/dead-code-detector` with the TYPO3 entry points from `konradmichalik/phpstan-typo3-dead-code`. Members only called from configuration count as used when `Configuration/` and `ext_localconf.php` are analysed. Public API that nothing in the repository calls gets `@api`
@@ -67,7 +68,7 @@ Development runs in DDEV.
 
 - Open a pull request that describes the change and ideally references an issue
 - Commit format: `<type>: <description>` with type `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` or `ci`
-- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, the rest is Changed. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
 - One commit per logical change, single line message
 - No co-author trailers
 - Never skip hooks (`--no-verify`)

@@ -9,7 +9,7 @@ import { resolveTypo3Version } from '@konradmichalik/ptu';
 // The empty-result notice is driven by the core's own filter lifecycle events
 // (typo3:tree:filter-applied / -reset), which the page tree only dispatches from
 // v14 on; BackendAssetsListener therefore does not even publish the setting on
-// v13. See Documentation/LIMITATIONS.md.
+// v13. See docs/limitations.md.
 test.skip(resolveTypo3Version() === '13', 'The empty-result notice is a v14-only feature.');
 
 test.beforeEach(async ({ page }) => {

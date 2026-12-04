@@ -1,5 +1,7 @@
 # Known Limitations & Assumptions
 
+Back to [documentation overview](README.md).
+
 - **Scopes are applied as a post-filter.** `site:<identifier>` and `under:<uid>`
   do not restrict the query up front; they filter the already-matched UID set by
   resolving each page's rootline. This is intentional: it avoids materializing a
