@@ -27,6 +27,14 @@ parameters:
 		# Relies on TYPO3-injected globals ($_EXTKEY), never statically analysable.
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_localconf.php
 
+	# Members used only by tests count as dead code.
+	shipmonkDeadCode:
+		usageExcluders:
+			tests:
+				enabled: true
+				devPaths:
+					- %currentWorkingDirectory%/../../Tests
+
 	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 
 	type_perfect:
