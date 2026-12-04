@@ -9,8 +9,11 @@ permissions: {}
 jobs:
   cgl:
     uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+<<<<<<< HEAD
     permissions:
       contents: read
+=======
+>>>>>>> origin/main
     with:
       php-version: '8.4'
       extra-lint-scripts: '["lint:language"]'
