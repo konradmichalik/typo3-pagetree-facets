@@ -395,9 +395,13 @@ class FacetsModal {
     this.#hint = renderHint();
 
     // The actions sit at the end of the chips' row: a row of their own stood
-    // empty until the first criterion. The name form takes the actions' place
-    // while it is open (see the CSS), so saving moves nothing.
-    this.#active.append(this.#hint, this.#chips, this.#actions, saveForm);
+    // empty until the first criterion. They share one cell with the name form,
+    // which is as wide as the wider of the two, so opening the form never
+    // rewraps the chips (see the CSS).
+    const tools = document.createElement('div');
+    tools.className = 'pagetree-facets__tools';
+    tools.append(this.#actions, saveForm);
+    this.#active.append(this.#hint, this.#chips, tools);
 
     header.append(this.#active);
     return header;
