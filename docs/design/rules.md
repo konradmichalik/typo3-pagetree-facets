@@ -51,8 +51,8 @@ All colours come from core CSS variables that exist in v13 and v14 and switch be
 ## Layout
 
 - **Search row:** the page title or UID field with the **Text** button glued to its trailing edge, the site select when there is more than one site, then the help toggle.
-- **Utility row:** the page scope checkbox when a page is open. `Copy link` and `Save as favorite` once something is picked.
-- **Criteria row:** one chip per picked value, the free text included as `Page title or UID: <text>`. Each chip has a × whose accessible name names the criterion. With nothing picked, the row shows one fixed hint instead. In text mode it shows the syntax reference, because the phrase already lists every criterion.
+- **Scope row:** the page scope checkbox, only when a page is open. No row stands empty.
+- **Criteria row:** one chip per picked value, the free text included as `Page title or UID: <text>`. Each chip has a × whose accessible name names the criterion. With nothing picked, the row shows one fixed hint instead. In text mode it shows the syntax reference, because the phrase already lists every criterion. `Copy link` and `Save as favorite` sit at the end of this row once something is picked, and the favorite name form takes their place while open.
 - **Navigation:** the criterion search (`Find a criterion`, `Esc` clears it), favorites, then the facets in priority order under their group headings. A facet without options is disabled and says why in a `title` tooltip. The reason is also part of the item's accessible name, so screen readers announce it.
 - **Footer:** the status on the left, holding the live count and the pending notice. The buttons on the right, primary action last as in core.
 

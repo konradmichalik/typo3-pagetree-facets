@@ -266,8 +266,6 @@
     /* Undo Bootstrap's .form-check float layout so the gap controls the spacing
      * between the checkbox and its label instead of a fixed indent. */
     padding-left: 0;
-    grid-column: 1;
-    justify-self: start;
 }
 
 .pagetree-facets__page-scope .form-check-input {
@@ -275,30 +273,20 @@
     margin: 0;
 }
 
-/* Page scope and the filter-wide actions share one row - a 2-column grid, the
-   actions placed by an explicit grid-column below, so they stay right when the
-   scope checkbox is absent (no page open). Its min-height is the tallest
-   thing the row can hold - the favorite name form further down - so opening
-   that form swaps the row's contents instead of adding a row and shifting
-   everything under it. */
+/* Only rendered with a page open, so it never appears or vanishes while the
+   modal is open. */
 .pagetree-facets__utility {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 1.875rem;
 }
 
-.pagetree-facets__utility[hidden] {
-    display: none;
-}
-
+/* Pushed to the end of the chips' row, also when the hint stands in for the
+   chips (a scope alone is savable). */
 .pagetree-facets__actions {
     display: flex;
     align-items: center;
     gap: 1rem;
-    grid-column: 2;
-    justify-self: end;
+    margin-inline-start: auto;
 }
 
 .pagetree-facets__actions[hidden] {
@@ -307,12 +295,11 @@
 
 .pagetree-facets__active {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
-    /* Reserve the height of a single chip/hint row so the header keeps its size
-       whether it currently holds the hint or the first chips - no layout shift
-       when a filter activates. */
-    min-height: 1.6rem;
+    /* The tallest thing the row holds is the favorite name form, so hint, chips,
+       actions and form all fit without the header changing height. */
+    min-height: 1.875rem;
 }
 
 .pagetree-facets__chips {
@@ -469,9 +456,9 @@
     font-size: 0.95em;
 }
 
-/* Zero padding keeps the action links inside the utility row's 1.5rem
- * reservation - with .btn-sm's default vertical padding they are taller, so
- * the row would grow (and shift everything below) when they appear. */
+/* Zero padding keeps the action links inside the chips' row height - with
+ * .btn-sm's default vertical padding they are taller, so the row would grow
+ * (and shift everything below) when they appear. */
 .pagetree-facets__copy-link,
 .pagetree-facets__favorite-add {
     flex: 0 0 auto;
@@ -915,20 +902,16 @@
     outline-offset: 1px;
 }
 
-/* Inline "name this filter" form: its own header line, unfolded by the "Save
- * current filter" action, so the actions row itself stays a single tidy line. */
-/* Shares the utility row with the page scope and the actions, and takes it over
- * while open - naming a filter is a moment of its own, and the controls it
- * displaces have nothing to contribute to it. */
+/* Inline "name this filter" form: takes the actions' place at the end of the
+ * chips' row while open, so the chips stay in view as what is being saved. */
 .pagetree-facets__favorite-form {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    grid-column: 1 / -1;
+    margin-inline-start: auto;
 }
 
-.pagetree-facets__utility:has(.pagetree-facets__favorite-form:not([hidden])) .pagetree-facets__page-scope,
-.pagetree-facets__utility:has(.pagetree-facets__favorite-form:not([hidden])) .pagetree-facets__actions {
+.pagetree-facets__active:has(.pagetree-facets__favorite-form:not([hidden])) .pagetree-facets__actions {
     display: none;
 }
 

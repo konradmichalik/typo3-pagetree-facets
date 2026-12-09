@@ -340,6 +340,20 @@ describe('the active-filter chips', () => {
     expect(modal.querySelector('.pagetree-facets__actions').hidden).toBe(true);
   });
 
+  it('share their row with the filter actions, and no empty row sits above them', async () => {
+    const { modal: atRoot } = await openModal({ pageId: null });
+
+    expect(atRoot.querySelector('.pagetree-facets__active .pagetree-facets__actions')).not.toBeNull();
+    expect(atRoot.querySelector('.pagetree-facets__active .pagetree-facets__favorite-form')).not.toBeNull();
+    expect(atRoot.querySelector('.pagetree-facets__utility')).toBeNull();
+  });
+
+  it('keep the page scope in a row of its own when a page is open', async () => {
+    const { modal } = await openModal();
+
+    expect(modal.querySelector('.pagetree-facets__utility .pagetree-facets__page-scope')).not.toBeNull();
+  });
+
   it('appear for a newly ticked option, with the tab label as prefix', async () => {
     const { modal } = await openModal();
 
