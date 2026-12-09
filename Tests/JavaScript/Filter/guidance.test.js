@@ -12,20 +12,18 @@ describe('renderHint', () => {
     expect(hint.querySelector('span').textContent.length).toBeGreaterThan(0);
   });
 
-  it('formats the tip markup rather than showing its markers', () => {
-    // Over enough draws every tip appears; all of them carry either `code` or
-    // [[key]] markers, so none may leak through as literal text.
-    const rendered = Array.from({ length: 60 }, () => renderHint());
-
-    expect(rendered.every((hint) => !hint.textContent.includes('`'))).toBe(true);
-    expect(rendered.every((hint) => !hint.textContent.includes('[['))).toBe(true);
-    expect(rendered.some((hint) => hint.querySelector('code') || hint.querySelector('kbd'))).toBe(true);
+  it('tells what to do next instead of a random tip', () => {
+    // The form note is the same on every open, so it can never point at a
+    // control this modal does not show.
+    expect(renderHint().textContent).toBe(renderHint().textContent);
+    expect(renderHint().textContent).toContain('Pick criteria on the left');
   });
 
-  it('varies between calls, so the tip is not always the same one', () => {
-    const seen = new Set(Array.from({ length: 60 }, () => renderHint().textContent));
+  it('shows the syntax reference in the text view, formatted', () => {
+    const hint = renderHint(true);
 
-    expect(seen.size).toBeGreaterThan(1);
+    expect(hint.textContent).not.toContain('`');
+    expect(hint.querySelector('code').textContent).toBe('key:value');
   });
 
   it('hides its icon from assistive technology', () => {
@@ -33,12 +31,13 @@ describe('renderHint', () => {
   });
 
   it('prefers a translated string over the fallback', () => {
-    globalThis.TYPO3.lang = Object.fromEntries(
-      ['tokens', 'combine', 'favorites', 'copyLink', 'liveSearch', 'scope']
-        .map((key) => [`pagetreeFacets.modal.hint.${key}`, 'Translated tip']),
-    );
+    globalThis.TYPO3.lang = {
+      'pagetreeFacets.modal.hint.form': 'Translated note',
+      'pagetreeFacets.modal.hint.text': 'Translated reference',
+    };
 
-    expect(renderHint().textContent).toBe('Translated tip');
+    expect(renderHint().textContent).toBe('Translated note');
+    expect(renderHint(true).textContent).toBe('Translated reference');
   });
 });
 
@@ -71,7 +70,7 @@ describe('renderHelp', () => {
     const panel = renderHelp({ hasPageScope: false });
 
     expect(panel.textContent).toContain('Save a filter you use often');
-    expect(panel.textContent).toContain('code button');
+    expect(panel.textContent).toContain('Text button');
   });
 
   it('spells out that loading a favorite is still only a selection', () => {

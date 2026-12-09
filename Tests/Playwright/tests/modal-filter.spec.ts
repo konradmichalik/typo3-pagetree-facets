@@ -110,16 +110,18 @@ test('the footer Reset button renders its icon, is gated like Apply, and clears 
   await expect(modal.resetButton()).toBeDisabled();
 });
 
-test('the match count renders its icon as a real, resolved icon', async ({ page }) => {
+test('the match count sits in the footer, left of the buttons', async ({ page }) => {
   const modal = new FacetsModalPage(page);
-  const icon = page.locator('typo3-backend-modal .pagetree-facets__match-count typo3-backend-icon');
 
   await modal.open();
   await modal.navItem('doktype').click();
   await modal.option('doktype', 'doktype', '3').check(); // "Link" - 1 match
 
-  await expect(icon).toHaveAttribute('identifier', 'actions-search');
-  await expect(icon.locator('svg')).toHaveCount(1);
+  const count = page.locator('typo3-backend-modal .t3js-modal-footer .pagetree-facets__status .pagetree-facets__match-count');
+  await expect(count).toHaveText('1 matching page');
+  const countBox = await count.boundingBox();
+  const cancelBox = await page.getByRole('button', { name: 'Cancel', exact: true }).boundingBox();
+  expect(countBox!.x + countBox!.width).toBeLessThan(cancelBox!.x);
 });
 
 test('the footer Cancel and Apply buttons render their icons as real, resolved icons', async ({ page }) => {

@@ -90,7 +90,11 @@ describe('opening', () => {
 
     expect(item.disabled).toBe(true);
     expect(item.classList.contains('is-empty')).toBe(true);
-    expect(item.title).toBe('No options available');
+    // Visible, since a disabled button never gets focus and so never a tooltip.
+    expect(item.querySelector('.pagetree-facets__nav-reason').textContent).toBe('No options available');
+    // Name and reason stay apart when read as one accessible name.
+    expect(item.textContent).toBe('Translations, No options available');
+    expect(item.title).toBe('');
   });
 
   it('keeps a tab usable when it has a freeform field, options or not', async () => {
@@ -295,7 +299,8 @@ describe('the scope controls', () => {
       .toBe('Saves the current filter under a name so you can reuse it later.');
     expect(titleOf('.pagetree-facets__token-toggle')).toBe('Shows the whole filter as editable text.');
     expect(titleOf('.pagetree-facets__help-toggle')).toBe('Explains how criteria combine and what each action does.');
-    expect(modal.querySelector('.pagetree-facets__token-toggle').getAttribute('aria-label')).toBe('Token view');
+    // Labelled by its visible text rather than icon-only.
+    expect(modal.querySelector('.pagetree-facets__token-toggle').textContent.trim()).toBe('Text');
   });
 
   it('names the criterion a chip\'s × would drop, there being several in a row', async () => {
@@ -436,6 +441,25 @@ describe('the active-filter chips', () => {
 
     expect(firstSelect.options[1].selected).toBe(false);
     expect(chipLabels(modal)).toEqual([]);
+  });
+
+  it('include the freetext as a removable chip', async () => {
+    const configuration = configurationFixture();
+    configuration.tabs[1].state = {};
+    const { modal } = await openModal({ configuration });
+    const freetext = modal.querySelector('[data-role="freetext"]');
+
+    type(freetext, 'contact');
+
+    await expect.poll(() => chipLabels(modal)).toEqual(['Page title or UID: contact']);
+
+    modal.querySelector('.pagetree-facets__chip-remove').click();
+
+    expect(freetext.value).toBe('');
+    // The field's own × goes with its value.
+    expect(freetext.closest('.pagetree-facets__clearable').querySelector('.pagetree-facets__clear').hidden).toBe(true);
+    expect(chipLabels(modal)).toEqual([]);
+    expect(modal.querySelector('.pagetree-facets__hint').hidden).toBe(false);
   });
 
   it('reveal the filter-wide actions as soon as anything is savable', async () => {

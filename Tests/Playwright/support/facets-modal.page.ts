@@ -50,7 +50,7 @@ export class FacetsModalPage {
     return this.navItem(tab).locator('.pagetree-facets__nav-count');
   }
 
-  /** The live match-count text in the header's utility row (see facets-modal.js). */
+  /** The live match-count text in the footer status (see facets-modal.js). */
   matchCount(): Locator {
     return this.page.locator(`${MODAL} .pagetree-facets__match-count`);
   }
