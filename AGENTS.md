@@ -6,6 +6,7 @@ TYPO3 extension `pagetree_facets` (`konradmichalik/typo3-pagetree-facets`). It a
 
 - Supported PHP and TYPO3 versions: `require` in `composer.json`
 - Docs for users and integrators: `docs/` (`usage.md`, `configuration.md`, `extending.md`, `limitations.md`), indexed in `docs/README.md`
+- Contributor docs: `docs/design/` holds the binding UI design rules for the filter modal (`rules.md`) and the reference screens (`screens.md`). Any change to the modal follows `docs/design/rules.md`; a change that breaks a rule updates the rule in the same pull request
 
 ## Structure
 

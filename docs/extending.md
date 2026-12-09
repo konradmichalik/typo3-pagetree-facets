@@ -71,6 +71,7 @@ Public (implement/consume freely, changes get a note in the release):
   The modal asks for it once when it opens and again when the site scope changes.
   Typing in the token view only calls `hydrate()`, so the shape must not depend on
   the phrase.
+  A `radio-presets` field always gets a neutral first option, labelled "Any time", with an empty value. It clears the field and is never a criterion.
 - `getIdentifier()` (facets) and `getTokenKey()`+`getValue()` (options) as
   administrator-facing identifiers, used in `disabledFacets`/`disableFacets`,
   `disabledOptions`/`disableOptions` and favorites
