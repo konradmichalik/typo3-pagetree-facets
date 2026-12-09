@@ -114,12 +114,11 @@ describe('appendRichText', () => {
     return container;
   };
 
-  it('turns backticks into code and double brackets into kbd', () => {
-    const el = render('Try `doktype:1` or press [[Ctrl]]+[[K]].');
+  it('turns backticks into code', () => {
+    const el = render('Try `doktype:1` or `is:hidden`.');
 
-    expect([...el.querySelectorAll('code')].map((n) => n.textContent)).toEqual(['doktype:1']);
-    expect([...el.querySelectorAll('kbd')].map((n) => n.textContent)).toEqual(['Ctrl', 'K']);
-    expect(el.textContent).toBe('Try doktype:1 or press Ctrl+K.');
+    expect([...el.querySelectorAll('code')].map((n) => n.textContent)).toEqual(['doktype:1', 'is:hidden']);
+    expect(el.textContent).toBe('Try doktype:1 or is:hidden.');
   });
 
   it('keeps plain text untouched', () => {

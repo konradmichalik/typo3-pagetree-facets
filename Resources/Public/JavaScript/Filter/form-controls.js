@@ -108,25 +108,24 @@ export function optionHelp(input, description) {
 }
 
 /**
- * Appends `text` to `container`, turning `\`code\`` into <code> and `[[key]]` into
- * <kbd>. Deliberately not innerHTML: these strings come from translation files,
- * which are content, so they get parsed rather than trusted as markup.
+ * Appends `text` to `container`, turning `\`code\`` into <code>. Deliberately not
+ * innerHTML: these strings come from translation files, which are content, so
+ * they get parsed rather than trusted as markup.
  *
  * @param {HTMLElement} container
  * @param {string} text
  */
 export function appendRichText(container, text) {
-  const pattern = /`([^`]+)`|\[\[([^\]]+)\]\]/g;
+  const pattern = /`([^`]+)`/g;
   let lastIndex = 0;
   let match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) {
       container.append(document.createTextNode(text.slice(lastIndex, match.index)));
     }
-    const [, code, key] = match;
-    const element = document.createElement(code !== undefined ? 'code' : 'kbd');
-    element.textContent = code ?? key;
-    container.append(element);
+    const code = document.createElement('code');
+    code.textContent = match[1];
+    container.append(code);
     lastIndex = pattern.lastIndex;
   }
   if (lastIndex < text.length) {

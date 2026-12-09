@@ -469,17 +469,6 @@
     font-size: 0.95em;
 }
 
-.pagetree-facets__hint kbd {
-    padding-inline: 0.35em;
-    padding-block: 0.05em;
-    border: 1px solid var(--typo3-component-border-color);
-    border-radius: 3px;
-    background: var(--typo3-component-hover-bg);
-    color: var(--typo3-text-color-base);
-    font-size: 0.85em;
-    line-height: 1;
-}
-
 /* Zero padding keeps the action links inside the utility row's 1.5rem
  * reservation - with .btn-sm's default vertical padding they are taller, so
  * the row would grow (and shift everything below) when they appear. */
