@@ -181,6 +181,30 @@ describe('renderUserPicker', () => {
     expect(status.hidden).toBe(false);
   });
 
+  it('says when the search fails and drops the previous matches', async () => {
+    respondWith(({ q }) => {
+      if ('ma' === q) {
+        throw new Error('500');
+      }
+
+      return { users: [{ uid: 7, label: 'Erika Editor' }] };
+    });
+    const { element, input, results } = mount(undefined);
+    const status = element.querySelector('.pagetree-facets__user-status');
+
+    input.value = 'er';
+    input.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(options(results)).toEqual(['Me (admin)', 'Erika Editor']);
+
+    input.value = 'ma';
+    input.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(400);
+
+    expect(status.textContent).toBe('User search failed, try again');
+    expect(options(results)).toEqual(['Me (admin)']);
+  });
+
   it('labels a disabled account, which stays selectable', async () => {
     respondWith(() => ({ users: [{ uid: 7, label: 'Erika Editor', disabled: true }, { uid: 8, label: 'Max', disabled: false }] }));
     const { input, results } = mount(undefined);
