@@ -54,6 +54,7 @@
 			<trans-unit id="pagetreeFacets.modal.userPickPlaceholder"><source>Pick from the list…</source></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.userSearch.tooShort"><source>Type at least %d characters to search users</source></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.userSearch.noMatch"><source>No user matches "%s"</source></trans-unit>
+			<trans-unit id="pagetreeFacets.modal.userSearch.failed"><source>User search failed, try again</source></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.userDisabled"><source>Account disabled</source></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.copyLink"><source>Copy link</source></trans-unit>
 			<trans-unit id="pagetreeFacets.modal.tokenView"><source>Text</source></trans-unit>

@@ -264,6 +264,12 @@ class UserPicker {
       if (token !== this.#searchToken) {
         return; // a newer query has started since - this response is stale
       }
+      if (null === users) {
+        this.#setStatus(TYPO3.lang?.['pagetreeFacets.modal.userSearch.failed'] ?? 'User search failed, try again');
+        this.#renderSuggestions([]);
+
+        return;
+      }
       // A function replacement keeps `$&` and friends in the query literal.
       this.#setStatus(0 === users.length
         ? (TYPO3.lang?.['pagetreeFacets.modal.userSearch.noMatch'] ?? 'No user matches "%s"').replace('%s', () => query)
@@ -470,16 +476,20 @@ class UserPicker {
 }
 
 /**
- * @returns {Promise<Array<{uid: number, label: string, disabled: boolean}>>} empty on failure - a
- *   broken suggestion lookup must not break typing.
+ * @returns {Promise<Array<{uid: number, label: string, disabled: boolean}>|null>} null on failure,
+ *   so the picker can tell a failed search from one without matches.
  */
 async function searchUsers(query) {
-  const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_users)
-    .withQueryArguments({ q: query })
-    .get();
-  const { users } = await response.resolve();
+  try {
+    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_users)
+      .withQueryArguments({ q: query })
+      .get();
+    const { users } = await response.resolve();
 
-  return users;
+    return users;
+  } catch {
+    return null;
+  }
 }
 
 async function resolveUserLabel(uid) {
