@@ -295,7 +295,9 @@
 
 .pagetree-facets__active {
     display: flex;
-    align-items: center;
+    /* Baseline, not center: when the chips wrap, the actions stay level with
+       their first line instead of drifting to the middle. */
+    align-items: baseline;
     gap: 0.5rem;
     /* The tallest thing the row holds is the favorite name form, so hint, chips,
        actions and form all fit without the header changing height. */
