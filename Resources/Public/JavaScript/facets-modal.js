@@ -33,7 +33,6 @@ class FacetsModal {
   #chips = null;
   #hint = null;
   #active = null;
-  #utility = null;
   #actions = null;
   #applyButton = null;
   #resetButton = null;
@@ -348,17 +347,14 @@ class FacetsModal {
     search.append(renderHelpToggle(help));
     header.append(search, help);
 
-    // Utility row: the page scope on the left, the filter-wide actions on the
-    // right. They share a row so the active-filter area below spends its height
-    // on chips only, instead of a full row on two links.
-    this.#utility = document.createElement('div');
-    this.#utility.className = 'pagetree-facets__utility';
-
     // No page open (e.g. a module without a page context) -> nothing to
-    // scope to, so the control would be permanently unusable; skip it
+    // scope to, so the control would be permanently unusable; skip its row
     // entirely rather than show a checkbox that can never be checked.
     if (this.#currentPageId) {
-      this.#utility.append(this.#renderPageScope());
+      const utility = document.createElement('div');
+      utility.className = 'pagetree-facets__utility';
+      utility.append(this.#renderPageScope());
+      header.append(utility);
     }
 
     const copyLink = document.createElement('button');
@@ -384,12 +380,6 @@ class FacetsModal {
     this.#actions.className = 'pagetree-facets__actions';
     this.#actions.hidden = true;
     this.#actions.append(copyLink, saveToggle);
-    // The name form joins this row instead of opening one below it: as its own
-    // row it pushed the chips and the whole body down by ~50px on every save.
-    // While it is open the row's other occupants step aside (see the CSS), and
-    // the row reserves its height, so neither state moves anything.
-    this.#utility.append(this.#actions, saveForm);
-    header.append(this.#utility);
 
     // Selection row: the removable chips mirroring the currently *selected*
     // criteria - selected, not necessarily applied, which is what the pending
@@ -404,7 +394,10 @@ class FacetsModal {
 
     this.#hint = renderHint();
 
-    this.#active.append(this.#hint, this.#chips);
+    // The actions sit at the end of the chips' row: a row of their own stood
+    // empty until the first criterion. The name form takes the actions' place
+    // while it is open (see the CSS), so saving moves nothing.
+    this.#active.append(this.#hint, this.#chips, this.#actions, saveForm);
 
     header.append(this.#active);
     return header;
@@ -524,15 +517,17 @@ class FacetsModal {
     text.textContent = tab.label;
     button.append(text);
     if (empty) {
-      // Visible rather than a title: a disabled button never takes focus, so a
-      // tooltip on it is out of reach for keyboard users.
+      // A tooltip for the pointer; screen readers get the reason as part of the
+      // name, since a disabled button never takes focus to show a tooltip.
+      const reasonText = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
+      button.title = reasonText;
+      const reason = document.createElement('span');
+      reason.className = 'visually-hidden';
+      reason.textContent = reasonText;
       // Keeps the two parts apart in the accessible name.
       const separator = document.createElement('span');
       separator.className = 'visually-hidden';
       separator.textContent = ', ';
-      const reason = document.createElement('span');
-      reason.className = 'pagetree-facets__nav-reason';
-      reason.textContent = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
       button.append(separator, reason);
     }
     if (!empty) {
@@ -1124,12 +1119,6 @@ class FacetsModal {
     if (this.#resetButton) {
       this.#resetButton.disabled = !savable;
     }
-    // The utility row always stays present, reserving its min-height. At the
-    // root node there is no page-scope checkbox, so collapsing it here left the
-    // header shorter than on a normal page - the whole modal sat higher and
-    // then jumped down as soon as a filter activated and the actions appeared.
-    // Keeping the empty row costs one row gap but keeps the layout stable.
-    this.#utility.hidden = false;
     // Covers the programmatic paths (reset, chip removal, search-result proxies)
     // that change controls without firing events on the wrapper.
     this.#refreshApplyState();

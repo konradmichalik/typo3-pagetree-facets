@@ -90,11 +90,11 @@ describe('opening', () => {
 
     expect(item.disabled).toBe(true);
     expect(item.classList.contains('is-empty')).toBe(true);
-    // Visible, since a disabled button never gets focus and so never a tooltip.
-    expect(item.querySelector('.pagetree-facets__nav-reason').textContent).toBe('No options available');
+    // A tooltip on hover, and part of the accessible name for screen readers.
+    expect(item.title).toBe('No options available');
     // Name and reason stay apart when read as one accessible name.
     expect(item.textContent).toBe('Translations, No options available');
-    expect(item.title).toBe('');
+    expect(item.querySelectorAll('.visually-hidden')).toHaveLength(2);
   });
 
   it('keeps a tab usable when it has a freeform field, options or not', async () => {
@@ -338,6 +338,20 @@ describe('the active-filter chips', () => {
     expect(modal.querySelector('.pagetree-facets__chips').hidden).toBe(true);
     expect(modal.querySelector('.pagetree-facets__hint').hidden).toBe(false);
     expect(modal.querySelector('.pagetree-facets__actions').hidden).toBe(true);
+  });
+
+  it('share their row with the filter actions, and no empty row sits above them', async () => {
+    const { modal: atRoot } = await openModal({ pageId: null });
+
+    expect(atRoot.querySelector('.pagetree-facets__active .pagetree-facets__actions')).not.toBeNull();
+    expect(atRoot.querySelector('.pagetree-facets__active .pagetree-facets__favorite-form')).not.toBeNull();
+    expect(atRoot.querySelector('.pagetree-facets__utility')).toBeNull();
+  });
+
+  it('keep the page scope in a row of its own when a page is open', async () => {
+    const { modal } = await openModal();
+
+    expect(modal.querySelector('.pagetree-facets__utility .pagetree-facets__page-scope')).not.toBeNull();
   });
 
   it('appear for a newly ticked option, with the tab label as prefix', async () => {
