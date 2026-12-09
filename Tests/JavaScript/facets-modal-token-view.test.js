@@ -55,6 +55,24 @@ describe('entering token view', () => {
     expect(modal.querySelector('.pagetree-facets__site').hidden).toBe(true);
   });
 
+  it('swaps the chips for the syntax reference and back', async () => {
+    const { modal } = await openModal({ phrase: 'is:hidden', configuration: hydratingFixture('is:hidden') });
+
+    await enterTokenMode(modal);
+
+    // The phrase already lists every criterion, chips would repeat it.
+    expect(modal.querySelector('.pagetree-facets__chips').hidden).toBe(true);
+    expect(modal.querySelector('.pagetree-facets__hint').hidden).toBe(false);
+    expect(modal.querySelector('.pagetree-facets__hint code').textContent).toBe('key:value');
+
+    modal.querySelector('.pagetree-facets__token-toggle').click();
+
+    expect(chipLabels(modal)).toEqual(['Page state: Hidden']);
+    expect(modal.querySelector('.pagetree-facets__chips').hidden).toBe(false);
+    expect(modal.querySelector('.pagetree-facets__hint').hidden).toBe(true);
+    expect(modal.querySelector('.pagetree-facets__hint code')).toBeNull();
+  });
+
   it('leaves Apply disabled while the phrase still matches the tree', async () => {
     // The form-state baseline stops describing what is authoritative here, so the
     // typed phrase is diffed against the one already applied instead.

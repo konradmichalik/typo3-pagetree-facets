@@ -2,11 +2,12 @@
 
 Back to [documentation overview](README.md).
 
-## Token view
+## Text view
 
-Prefer typing? The **Token view** toggle (top bar of the filter modal) swaps the
+Prefer typing? The **Text** button (top bar of the filter modal) swaps the
 freetext field for the full filter phrase, kept in two-way sync with the form:
-edit either side and the other follows. Note that editing the form re-serialises
+edit either side and the other follows. While it is on, the row under the field
+shows a short syntax reference instead of the criteria chips. Note that editing the form re-serialises
 the phrase, so tokens the form cannot represent survive only while you stay in
 the field.
 

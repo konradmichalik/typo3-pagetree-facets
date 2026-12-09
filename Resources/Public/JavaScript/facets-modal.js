@@ -223,10 +223,16 @@ class FacetsModal {
       // bounded by marker comments - prepending lands outside that range, so a
       // button re-render cannot displace the node. `t3js-` is core's own
       // convention for "JavaScript may target this". Should the markup ever
-      // change, the optional chaining leaves #pendingNotice null and the notice
-      // simply stays absent; the close guard, which is the actual safety net,
-      // does not depend on it.
-      this.#modal.querySelector('.t3js-modal-footer')?.prepend(this.#renderPendingNotice());
+      // change, the optional chaining leaves the status detached and invisible;
+      // the close guard, which is the actual safety net, does not depend on it.
+      // The count joins it: it previews what Apply will do.
+      const status = document.createElement('div');
+      status.className = 'pagetree-facets__status';
+      if (this.#countEnabled) {
+        status.append(this.#renderCountNotice());
+      }
+      status.append(this.#renderPendingNotice());
+      this.#modal.querySelector('.t3js-modal-footer')?.prepend(status);
 
       // Populate the active-filter chips from the hydrated state once the modal
       // is in the DOM (the chip list is derived from the live form controls).
@@ -342,11 +348,9 @@ class FacetsModal {
     search.append(renderHelpToggle(help));
     header.append(search, help);
 
-    // Utility row: the page scope on the left, the live match count centered,
-    // the filter-wide actions on the right - a three-column grid (see the CSS)
-    // so the count stays centered regardless of whether the page-scope checkbox
-    // is present. They share a row so the active-filter area below spends its
-    // height on chips only, instead of a full row on two links.
+    // Utility row: the page scope on the left, the filter-wide actions on the
+    // right. They share a row so the active-filter area below spends its height
+    // on chips only, instead of a full row on two links.
     this.#utility = document.createElement('div');
     this.#utility.className = 'pagetree-facets__utility';
 
@@ -355,14 +359,6 @@ class FacetsModal {
     // entirely rather than show a checkbox that can never be checked.
     if (this.#currentPageId) {
       this.#utility.append(this.#renderPageScope());
-    }
-
-    // Built here (not in the typo3-modal-shown listener, unlike before) since
-    // it now lives in markup this class owns outright - no need to wait for
-    // core's own footer chrome to exist first. The "populate immediately
-    // after baseline capture" call in #build()'s shown listener is unchanged.
-    if (this.#countEnabled) {
-      this.#utility.append(this.#renderCountNotice());
     }
 
     const copyLink = document.createElement('button');
@@ -395,11 +391,11 @@ class FacetsModal {
     this.#utility.append(this.#actions, saveForm);
     header.append(this.#utility);
 
-    // Selection row: the removable chips mirroring the currently *selected* tab
+    // Selection row: the removable chips mirroring the currently *selected*
     // criteria - selected, not necessarily applied, which is what the pending
     // notice in the footer spells out. It stays present at all times - with no
-    // criteria it holds a random usage hint instead of chips, so the header keeps
-    // its height and nothing below jumps as the first filter activates.
+    // criteria it holds a note instead of chips, so the header keeps its height
+    // and nothing below jumps as the first filter activates.
     this.#active = document.createElement('div');
     this.#active.className = 'pagetree-facets__active';
 
@@ -522,14 +518,23 @@ class FacetsModal {
       button.setAttribute('aria-current', 'true');
     }
     button.tabIndex = tab.identifier === this.#activeTab ? 0 : -1;
-    if (empty) {
-      button.title = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
-    }
     // Label text kept in its own node so the active-criteria dot can be toggled
     // live (see #setNavDot) without clobbering the label.
     const text = document.createElement('span');
     text.textContent = tab.label;
     button.append(text);
+    if (empty) {
+      // Visible rather than a title: a disabled button never takes focus, so a
+      // tooltip on it is out of reach for keyboard users.
+      // Keeps the two parts apart in the accessible name.
+      const separator = document.createElement('span');
+      separator.className = 'visually-hidden';
+      separator.textContent = ', ';
+      const reason = document.createElement('span');
+      reason.className = 'pagetree-facets__nav-reason';
+      reason.textContent = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
+      button.append(separator, reason);
+    }
     if (!empty) {
       button.addEventListener('click', () => this.#switchTab(tab.identifier, true));
     }
@@ -634,14 +639,12 @@ class FacetsModal {
   #renderTokenToggle() {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-sm btn-default btn-icon pagetree-facets__token-toggle';
-    const label = TYPO3.lang?.['pagetreeFacets.modal.tokenView'] ?? 'Token view';
-    // Icon-only: the short name is what assistive technology announces, the
-    // longer title is the explanation a hover asks for.
+    button.className = 'btn btn-sm btn-default pagetree-facets__token-toggle';
+    // Labelled, not icon-only: a bare code icon did not say that the filter can
+    // be edited as text.
     button.title = TYPO3.lang?.['pagetreeFacets.modal.tokenView.description'] ?? 'Shows the whole filter as editable text.';
-    button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');
-    button.append(decorativeIcon('actions-code'));
+    button.append(decorativeIcon('actions-code'), document.createTextNode(TYPO3.lang?.['pagetreeFacets.modal.tokenView'] ?? 'Text'));
     button.addEventListener('click', () => this.#toggleTokenMode());
     return button;
   }
@@ -964,9 +967,9 @@ class FacetsModal {
       clearTimeout(this.#countDebounce);
       clearTimeout(this.#countLoadingTimer);
       ++this.#countSeq;
-      // #countNotice is built synchronously in #render(), before #build()
-      // returns - by the time #countEnabled can be true here (checked above),
-      // it always already exists.
+      // #countNotice is built in the shown listener, before the first
+      // #refreshActiveIndicators() call that can reach this - so it always
+      // already exists.
       /* v8 ignore next 3 */
       if (this.#countNotice) {
         this.#countNotice.hidden = true;
@@ -1032,6 +1035,8 @@ class FacetsModal {
       return;
     }
     this.#countNotice.hidden = false;
+    // No page matches every criterion: worth noticing before Apply empties the tree.
+    this.#countNotice.classList.toggle('is-zero', 0 === count);
     this.#countTextSpan.textContent = this.#matchCountLabel(count, truncated);
   }
 
@@ -1099,11 +1104,12 @@ class FacetsModal {
     }
     const criteria = this.#collectActiveCriteria();
     this.#chips.replaceChildren(...criteria.map((criterion) => this.#renderChip(criterion)));
-    // The active row is always present; it shows either the chips or, with no
-    // criteria, the usage hint - swapping the two keeps the height constant.
-    const hasCriteria = criteria.length > 0;
-    this.#chips.hidden = !hasCriteria;
-    this.#hint.hidden = hasCriteria;
+    // The active row is always present; it shows either the chips or a note -
+    // swapping the two keeps the height constant. In token view the phrase
+    // already lists every criterion, so the row shows the syntax reference.
+    const showChips = criteria.length > 0 && !this.#tokenMode;
+    this.#chips.hidden = !showChips;
+    this.#hint.hidden = showChips;
     // The actions (Copy link / Save current filter) and the Reset button
     // (now in the footer, see #build()) both act on the whole phrase, so they
     // follow whether anything is savable - freetext or a scope alone counts,
@@ -1199,6 +1205,15 @@ class FacetsModal {
   // unsets that control and lets the change listener refresh everything.
   #collectActiveCriteria() {
     const criteria = [];
+    const freetext = this.#modal.querySelector('[data-role="freetext"]');
+    if (freetext && '' !== freetext.value.trim()) {
+      const prefix = TYPO3.lang?.['pagetreeFacets.modal.freetext'] ?? 'Page title or UID';
+      criteria.push(this.#criterion(prefix, null, freetext.value.trim(), () => {
+        freetext.value = '';
+        // clearable() hides the field's own × on this event.
+        freetext.dispatchEvent(new Event('input', { bubbles: true }));
+      }));
+    }
     for (const tab of this.#configuration.tabs) {
       const fields = distinctFields(tab);
       const nameCounts = fieldNameCounts(tab);
@@ -1266,20 +1281,10 @@ class FacetsModal {
     return this.#pendingNotice;
   }
 
-  // Lives in the header's utility row, centered. Deliberately not a
-  // role=status live region: unlike the pending notice (a rare state flip),
-  // this text updates on every debounced keystroke/click, and re-announcing it
-  // that often would be noise for screen reader users rather than useful
-  // feedback - it stays reachable through normal navigation instead.
-  //
-  // Three children: a static decorative icon, the resolved count text, and a
-  // skeleton placeholder shown only once a request has been in flight past
-  // the delay in #refreshCount() - see #showCountLoading()/#hideCountLoading().
-  // The icon and skeleton are both aria-hidden and carry no text, so neither
-  // changes what a screen reader announces. The text span's own content is
-  // never cleared by the skeleton toggle, only hidden - so reverting from
-  // skeleton back to text (a stale/superseded response, a failed request)
-  // always restores the last known good count rather than an empty string.
+  // Lives in the footer status, before the pending notice. A polite live region,
+  // announced once the debounced count settles. The skeleton only hides the
+  // text span, never clears it, so a failed or superseded request falls back to
+  // the last known count.
   #renderCountNotice() {
     this.#countNotice = document.createElement('p');
     this.#countNotice.className = 'pagetree-facets__match-count';
@@ -1288,10 +1293,6 @@ class FacetsModal {
     // while counting, and a region that is shown and hidden is announced unreliably.
     this.#countNotice.setAttribute('role', 'status');
     this.#countNotice.setAttribute('aria-live', 'polite');
-    // Static, not state-dependent (unlike the text/skeleton toggle below) -
-    // the magnifying glass reads as "search result count" regardless of
-    // whether the resolved text or the loading skeleton is showing next to it.
-    this.#countNotice.append(decorativeIcon('actions-search'));
     this.#countTextSpan = document.createElement('span');
     this.#countTextSpan.className = 'pagetree-facets__match-count-text';
     this.#countSkeletonSpan = document.createElement('span');
@@ -1393,7 +1394,7 @@ class FacetsModal {
   // `label` stays the joined form: it is the chip's accessible name, which has to
   // read as one phrase no matter how the two halves are styled apart visually.
   #criterion(prefix, tab, valueLabel, remove) {
-    return { tab: tab.identifier, prefix, value: valueLabel, label: `${prefix}: ${valueLabel}`, remove };
+    return { tab: tab?.identifier ?? null, prefix, value: valueLabel, label: `${prefix}: ${valueLabel}`, remove };
   }
 
   #renderChip(criterion) {
@@ -1444,6 +1445,7 @@ class FacetsModal {
       control.hidden = true;
     }
     this.#tokenField.hidden = false;
+    this.#swapHint(true);
     this.#tokenField.focus();
     // A count refresh armed just before entering token mode (e.g. during the
     // #computePhrase() await above) must not land afterwards - #refreshCount()'s
@@ -1467,11 +1469,18 @@ class FacetsModal {
     this.#refreshApplyState();
   }
 
+  #swapHint(textMode) {
+    const hint = renderHint(textMode);
+    this.#hint.replaceWith(hint);
+    this.#hint = hint;
+  }
+
   #exitTokenMode() {
     this.#cancelTokenTimers();
     this.#tokenMode = false;
     this.#tokenToggle.setAttribute('aria-pressed', 'false');
     this.#tokenField.hidden = true;
+    this.#swapHint(false);
     for (const control of this.#searchControls) {
       control.hidden = false;
     }

@@ -156,6 +156,43 @@ describe('renderUserPicker', () => {
     expect(options(results)).toEqual(['Me (admin)', 'Erika Editor']);
   });
 
+  it('says when the query is still too short or matches nobody', async () => {
+    respondWith(() => ({ users: [] }));
+    const { element, input } = mount(undefined);
+    const status = element.querySelector('.pagetree-facets__user-status');
+    expect(status.textContent).toBe('');
+
+    input.value = 'e';
+    input.dispatchEvent(new Event('input'));
+    expect(status.textContent).toBe('Type at least 2 characters to search users');
+
+    input.value = 'x$&y';
+    input.dispatchEvent(new Event('input'));
+    expect(status.textContent).toBe('');
+    await vi.advanceTimersByTimeAsync(400);
+    // The query stays literal, `$&` included.
+    expect(status.textContent).toBe('No user matches "x$&y"');
+
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    expect(status.textContent).toBe('');
+    // A live region that is shown and hidden is announced unreliably, so it
+    // only ever empties.
+    expect(status.hidden).toBe(false);
+  });
+
+  it('labels a disabled account, which stays selectable', async () => {
+    respondWith(() => ({ users: [{ uid: 7, label: 'Erika Editor', disabled: true }, { uid: 8, label: 'Max', disabled: false }] }));
+    const { input, results } = mount(undefined);
+    input.value = 'er';
+    input.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(400);
+
+    expect(options(results)).toEqual(['Me (admin)', 'Erika Editor Account disabled', 'Max']);
+    results().querySelectorAll('[role="option"]')[1].click();
+    expect(input.value).toBe('Erika Editor');
+  });
+
   it('ignores a stale response that resolves after a newer query', async () => {
     respondWith(({ q }) => ({ users: [{ uid: 1, label: `hit for ${q}` }] }));
     const { input, results } = mount(undefined);
@@ -330,6 +367,21 @@ describe('renderUserPicker', () => {
     expect(results().hidden).toBe(true);
   });
 
+  it('stays open when focus is back before the delayed blur fires', () => {
+    const { input, results } = mount(undefined);
+    input.focus();
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'e';
+    input.dispatchEvent(new Event('input'));
+
+    input.dispatchEvent(new Event('blur'));
+    vi.advanceTimersByTime(150);
+
+    expect(results().hidden).toBe(false);
+    expect(input.closest('.pagetree-facets__user-picker').querySelector('.pagetree-facets__user-status').textContent)
+      .toBe('Type at least 2 characters to search users');
+  });
+
   it('keeps focus on the input for a mouse selection instead of letting it blur first', () => {
     const { input, results } = mount(undefined);
     input.dispatchEvent(new Event('focus'));
@@ -391,9 +443,10 @@ describe('renderUserPicker', () => {
   };
 
   it('opens below the input when the list fits there', () => {
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(root, { top: 0, bottom: 400 });
     stubRect(input, { top: 20, bottom: 50 });
+    stubRect(element, { top: 20, bottom: 50 });
     stubRect(results(), { height: 150 });
 
     input.dispatchEvent(new Event('focus'));
@@ -401,10 +454,23 @@ describe('renderUserPicker', () => {
     expect(results().style.top).toBe('54px');
   });
 
+  it('opens below the status line, so the list never covers it', () => {
+    const { element, input, results } = mount(undefined);
+    stubRect(root, { top: 0, bottom: 400 });
+    stubRect(input, { top: 20, bottom: 50 });
+    stubRect(element, { top: 20, bottom: 72 });
+    stubRect(results(), { height: 150 });
+
+    input.dispatchEvent(new Event('focus'));
+
+    expect(results().style.top).toBe('76px');
+  });
+
   it('opens above the input when the list would run into the modal footer', () => {
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(root, { top: 0, bottom: 300 });
     stubRect(input, { top: 260, bottom: 290 });
+    stubRect(element, { top: 260, bottom: 290 });
     stubRect(results(), { height: 150 });
 
     input.dispatchEvent(new Event('focus'));
@@ -417,10 +483,11 @@ describe('renderUserPicker', () => {
     modalBody.className = 'modal-body';
     document.body.append(modalBody);
     modalBody.append(root);
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(modalBody, { top: 0, bottom: 200 });
     stubRect(root, { top: 0, bottom: 480 });
     stubRect(input, { top: 150, bottom: 180 });
+    stubRect(element, { top: 150, bottom: 180 });
     stubRect(results(), { height: 100 });
 
     input.dispatchEvent(new Event('focus'));
@@ -434,10 +501,11 @@ describe('renderUserPicker', () => {
     modalBody.className = 'modal-body';
     document.body.append(modalBody);
     modalBody.append(root);
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(modalBody, { top: 100, bottom: 300 });
     stubRect(root, { top: 50, bottom: 530 });
     stubRect(input, { top: 250, bottom: 280 });
+    stubRect(element, { top: 250, bottom: 280 });
     stubRect(results(), { height: 100 });
 
     input.dispatchEvent(new Event('focus'));
@@ -449,9 +517,10 @@ describe('renderUserPicker', () => {
   });
 
   it('caps the list to the larger side when it fits neither above nor below', () => {
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(root, { top: 0, bottom: 300 });
     stubRect(input, { top: 160, bottom: 190 });
+    stubRect(element, { top: 160, bottom: 190 });
     stubRect(results(), { height: 192 });
 
     input.dispatchEvent(new Event('focus'));
@@ -461,9 +530,10 @@ describe('renderUserPicker', () => {
   });
 
   it('measures the list only once it is positioned and sized like the input', () => {
-    const { input, results } = mount(undefined);
+    const { element, input, results } = mount(undefined);
     stubRect(root, { top: 0, bottom: 400 });
     stubRect(input, { top: 20, bottom: 50, width: 180 });
+    stubRect(element, { top: 20, bottom: 50, width: 180 });
     let measuredAs;
     results().getBoundingClientRect = () => {
       measuredAs = [results().style.position, results().style.width];

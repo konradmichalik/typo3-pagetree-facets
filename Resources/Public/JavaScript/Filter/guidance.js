@@ -6,23 +6,16 @@
 import { appendRichText, decorativeIcon, uniqueId } from '@konradmichalik/pagetree-facets/Filter/form-controls.js';
 
 /**
- * The two explanatory surfaces of the modal: a rotating one-line usage tip shown
- * while no filter is active, and a collapsible panel explaining how filtering
- * works.
+ * The two explanatory surfaces of the modal: a fixed one-line note shown while no
+ * filter is active, and a collapsible panel explaining how filtering works.
  *
- * Both are reference material rather than steps in the flow, which is why the panel
- * is collapsed by default and the tip occupies space that would otherwise be empty.
  * Every string carries an English fallback so the UI stays usable when the language
  * files have not been loaded.
  */
 
 const HINTS = {
-  'pagetreeFacets.modal.hint.tokens': 'Prefer typing? Enter tokens like `doktype:1 is:empty` straight into the tree\'s search field.',
-  'pagetreeFacets.modal.hint.combine': 'Whitespace means AND, a comma means OR within one criterion — try `doktype:1,4`.',
-  'pagetreeFacets.modal.hint.favorites': 'Save a filter you use often as a favorite and reopen it in one click.',
-  'pagetreeFacets.modal.hint.copyLink': 'Copy a filter as a link and hand it to a colleague — it reopens exactly as you left it.',
-  'pagetreeFacets.modal.hint.liveSearch': 'Looking for a single record instead? The global backend search opens with [[Ctrl]]/[[Cmd]]+[[K]].',
-  'pagetreeFacets.modal.hint.scope': 'Narrow results to one site or the current subtree with the scope controls above.',
+  form: 'Pick criteria on the left, they filter the page tree once you choose "Apply".',
+  text: 'One `key:value` per criterion. A space combines criteria, a comma lists alternatives: `doktype:1,4 is:empty`',
 };
 
 const HELP_POINTS = {
@@ -34,22 +27,22 @@ const HELP_POINTS = {
 };
 
 /**
- * A lightbulb usage tip. One is picked at random per call - the modal calls this
- * once per open, so the tip stays put while the user toggles filters on and off.
+ * The note in the empty criteria row: what to do next in the form, the syntax in
+ * the text view, where the phrase already holds every criterion.
  *
+ * @param {boolean} textMode
  * @returns {HTMLElement}
  */
-export function renderHint() {
-  const keys = Object.keys(HINTS);
-  const key = keys[Math.floor(Math.random() * keys.length)];
+export function renderHint(textMode = false) {
+  const key = textMode ? 'text' : 'form';
 
   const hint = document.createElement('div');
   hint.className = 'pagetree-facets__hint';
 
   const text = document.createElement('span');
-  appendRichText(text, TYPO3.lang?.[key] ?? HINTS[key]);
+  appendRichText(text, TYPO3.lang?.[`pagetreeFacets.modal.hint.${key}`] ?? HINTS[key]);
 
-  hint.append(decorativeIcon('actions-lightbulb-on'), text);
+  hint.append(decorativeIcon('actions-info-circle'), text);
 
   return hint;
 }
@@ -85,7 +78,7 @@ export function renderHelp({ hasPageScope }) {
   const advanced = document.createElement('p');
   advanced.className = 'mb-0';
   advanced.textContent = TYPO3.lang?.['pagetreeFacets.modal.help.advanced']
-    ?? 'Your selection also shows up as text in the page tree’s search field. If you prefer typing, you can edit it there directly, or switch this dialog to its editable filter text with the code button above.';
+    ?? 'Your selection also shows up as text in the page tree\'s search field. If you prefer typing, you can edit it there directly, or switch this dialog to its editable filter text with the Text button above.';
   panel.append(advanced);
 
   return panel;

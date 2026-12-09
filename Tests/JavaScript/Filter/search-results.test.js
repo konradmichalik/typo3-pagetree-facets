@@ -82,7 +82,32 @@ describe('buildFilterSearchInput', () => {
   it('is labelled for screen readers, not by placeholder alone', () => {
     const wrap = buildFilterSearchInput({ clearable: (input) => input, onQuery: vi.fn() });
 
-    expect(wrap.querySelector('input').getAttribute('aria-label')).toBe('Search filters');
+    expect(wrap.querySelector('input').getAttribute('aria-label')).toBe('Find a criterion');
+  });
+
+  it('empties a filled field on Escape without letting the key close the modal', () => {
+    const onQuery = vi.fn();
+    const wrap = buildFilterSearchInput({ onQuery });
+    const input = wrap.querySelector('input');
+    const outer = vi.fn();
+    wrap.addEventListener('keydown', outer);
+    input.value = 'news';
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+
+    expect(input.value).toBe('');
+    expect(onQuery).toHaveBeenLastCalledWith('');
+    expect(event.defaultPrevented).toBe(true);
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  it('leaves Escape to the modal while the field is empty', () => {
+    const wrap = buildFilterSearchInput({ onQuery: vi.fn() });
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    wrap.querySelector('input').dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
   });
 });
 

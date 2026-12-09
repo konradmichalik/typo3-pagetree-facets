@@ -30,10 +30,20 @@ export function buildFilterSearchInput({ onQuery }) {
   input.type = 'search';
   // How the modal finds this field again to clear it when a tab is picked.
   input.dataset.role = 'filter-search';
-  const label = TYPO3.lang?.['pagetreeFacets.modal.search'] ?? 'Search filters';
+  const label = TYPO3.lang?.['pagetreeFacets.modal.search'] ?? 'Find a criterion';
   input.placeholder = label;
   input.setAttribute('aria-label', label);
   input.addEventListener('input', () => onQuery(input.value));
+  // Escape empties a filled field instead of closing the whole modal.
+  input.addEventListener('keydown', (event) => {
+    if ('Escape' !== event.key || '' === input.value) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   wrap.append(clearable(input));
 

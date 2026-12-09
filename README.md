@@ -83,7 +83,7 @@ the global backend search.
 
 | Topic | What's inside |
 |---|---|
-| [Usage](docs/usage.md) | Token syntax, the Token view toggle, every built-in facet's token keys, and scope tokens |
+| [Usage](docs/usage.md) | Token syntax, the Text view, every built-in facet's token keys, and scope tokens |
 | [Configuration](docs/configuration.md) | Extension settings, the `raw:` power-user token, and per-user/group control via User TSconfig |
 | [Known Limitations](docs/limitations.md) | Scopes as a post-filter, layout inheritance, page permissions, and freetext-with-token search behaviour |
 | [Extending](docs/extending.md) | The two extension points, the `example_tab` fixture, and the public API / stability promise |

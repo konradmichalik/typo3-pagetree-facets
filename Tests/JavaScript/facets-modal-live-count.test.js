@@ -70,6 +70,26 @@ describe('when the setting is on', () => {
     expect(matchCount(modal).hidden).toBe(false);
   });
 
+  it('shows the count in the footer status, beside the pending notice', async () => {
+    enableLivePreviewCount();
+    const { modal } = await openModal({ phrase: 'doktype:1', count: 4, configuration: hydratingDoktypeFixture('doktype:1') });
+
+    await expect.poll(() => text(modal)?.textContent).toBe('4 matching pages');
+    const status = matchCount(modal).parentElement;
+    expect(status.classList.contains('pagetree-facets__status')).toBe(true);
+    expect(status.parentElement.classList.contains('t3js-modal-footer')).toBe(true);
+    expect(status.querySelector('.pagetree-facets__pending')).not.toBeNull();
+    expect(matchCount(modal).classList.contains('is-zero')).toBe(false);
+  });
+
+  it('marks a count of zero', async () => {
+    enableLivePreviewCount();
+    const { modal } = await openModal({ phrase: 'doktype:1', count: 0, configuration: hydratingDoktypeFixture('doktype:1') });
+
+    await expect.poll(() => text(modal)?.textContent).toBe('No matching pages');
+    expect(matchCount(modal).classList.contains('is-zero')).toBe(true);
+  });
+
   it('announces the settled count politely and keeps the skeleton out of it', async () => {
     enableLivePreviewCount();
     const { modal } = await openModal({ phrase: 'doktype:1', count: 4, configuration: hydratingDoktypeFixture('doktype:1') });
