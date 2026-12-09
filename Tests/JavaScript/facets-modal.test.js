@@ -90,11 +90,11 @@ describe('opening', () => {
 
     expect(item.disabled).toBe(true);
     expect(item.classList.contains('is-empty')).toBe(true);
-    // Visible, since a disabled button never gets focus and so never a tooltip.
-    expect(item.querySelector('.pagetree-facets__nav-reason').textContent).toBe('No options available');
+    // A tooltip on hover, and part of the accessible name for screen readers.
+    expect(item.title).toBe('No options available');
     // Name and reason stay apart when read as one accessible name.
     expect(item.textContent).toBe('Translations, No options available');
-    expect(item.title).toBe('');
+    expect(item.querySelectorAll('.visually-hidden')).toHaveLength(2);
   });
 
   it('keeps a tab usable when it has a freeform field, options or not', async () => {

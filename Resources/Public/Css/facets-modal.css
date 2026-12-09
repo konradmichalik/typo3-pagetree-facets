@@ -630,16 +630,6 @@
     background: transparent;
 }
 
-.pagetree-facets__nav-item:has(.pagetree-facets__nav-reason) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-}
-
-.pagetree-facets__nav-reason {
-    font-size: var(--typo3-font-size-small);
-}
-
 /* Active-criteria count per tab (kept subtle: a small pill, not a loud badge). */
 .pagetree-facets__nav-count {
     flex: 0 0 auto;

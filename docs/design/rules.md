@@ -31,7 +31,7 @@ All colours come from core CSS variables that exist in v13 and v14 and switch be
 | Use | Variable |
 | --- | --- |
 | Text | `--typo3-text-color-base` |
-| Secondary text, group headings, reasons | `--typo3-text-color-variant` |
+| Secondary text, group headings | `--typo3-text-color-variant` |
 | Borders | `--typo3-component-border-color` |
 | Hover | `--typo3-component-hover-bg` |
 | Focus ring | `--typo3-component-focus-color` |
@@ -44,7 +44,7 @@ All colours come from core CSS variables that exist in v13 and v14 and switch be
 
 ## Typography
 
-- Text uses `--typo3-font-size`, meta (group headings, reasons, counts in the navigation) uses `--typo3-font-size-small`. The panel heading is the only larger size (0.875rem).
+- Text uses `--typo3-font-size`, meta (group headings, counts in the navigation) uses `--typo3-font-size-small`. The panel heading is the only larger size (0.875rem).
 - No pixel sizes of our own and nothing below the small core size.
 - Monospace only for tokens.
 
@@ -53,7 +53,7 @@ All colours come from core CSS variables that exist in v13 and v14 and switch be
 - **Search row:** the page title or UID field with the **Text** button glued to its trailing edge, the site select when there is more than one site, then the help toggle.
 - **Utility row:** the page scope checkbox when a page is open. `Copy link` and `Save as favorite` once something is picked.
 - **Criteria row:** one chip per picked value, the free text included as `Page title or UID: <text>`. Each chip has a × whose accessible name names the criterion. With nothing picked, the row shows one fixed hint instead. In text mode it shows the syntax reference, because the phrase already lists every criterion.
-- **Navigation:** the criterion search (`Find a criterion`, `Esc` clears it), favorites, then the facets in priority order under their group headings. A facet without options is disabled and says why on a second line in the item, never only in a `title` tooltip.
+- **Navigation:** the criterion search (`Find a criterion`, `Esc` clears it), favorites, then the facets in priority order under their group headings. A facet without options is disabled and says why in a `title` tooltip. The reason is also part of the item's accessible name, so screen readers announce it.
 - **Footer:** the status on the left, holding the live count and the pending notice. The buttons on the right, primary action last as in core.
 
 ## Panels
@@ -86,7 +86,7 @@ WCAG 2.2 AA.
 
 | Criterion | Rule |
 | --- | --- |
-| 1.4.3 Text contrast | 4.5:1 for all text including reasons, meta and placeholders, light and dark |
+| 1.4.3 Text contrast | 4.5:1 for all text including meta and placeholders, light and dark |
 | 1.4.11 Non-text contrast | 3:1 for control borders, checkboxes and focus |
 | 2.1.1 Keyboard | Every action works without a pointer. Arrow keys, Home and End move through the navigation |
 | 2.4.7 Focus | Core's focus ring everywhere |

@@ -524,15 +524,17 @@ class FacetsModal {
     text.textContent = tab.label;
     button.append(text);
     if (empty) {
-      // Visible rather than a title: a disabled button never takes focus, so a
-      // tooltip on it is out of reach for keyboard users.
+      // A tooltip for the pointer; screen readers get the reason as part of the
+      // name, since a disabled button never takes focus to show a tooltip.
+      const reasonText = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
+      button.title = reasonText;
+      const reason = document.createElement('span');
+      reason.className = 'visually-hidden';
+      reason.textContent = reasonText;
       // Keeps the two parts apart in the accessible name.
       const separator = document.createElement('span');
       separator.className = 'visually-hidden';
       separator.textContent = ', ';
-      const reason = document.createElement('span');
-      reason.className = 'pagetree-facets__nav-reason';
-      reason.textContent = TYPO3.lang?.['pagetreeFacets.modal.tabEmpty'] ?? 'No options available';
       button.append(separator, reason);
     }
     if (!empty) {
