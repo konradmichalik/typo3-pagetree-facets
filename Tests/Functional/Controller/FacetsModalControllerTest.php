@@ -13,14 +13,19 @@ declare(strict_types=1);
 
 namespace KonradMichalik\PagetreeFacets\Tests\Functional\Controller;
 
+use KonradMichalik\PagetreeFacets\Api\FacetInterface;
 use KonradMichalik\PagetreeFacets\Controller\FacetsModalController;
-use KonradMichalik\PagetreeFacets\Service\SessionFilterService;
+use KonradMichalik\PagetreeFacets\Service\{FacetRegistry, FavoriteService, FilterResolutionService, LivePreviewCountSettingService, PhraseSummaryService, SessionFilterService};
+use KonradMichalik\PagetreeFacets\Tests\Unit\Fixture\CollectingEventDispatcher;
+use KonradMichalik\PagetreeFacets\Token\{ModalStateTokenBuilder, TokenParser, TokenSerializer};
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
-use TYPO3\CMS\Core\Configuration\SiteWriter;
+use TYPO3\CMS\Core\Configuration\{ExtensionConfiguration, SiteWriter};
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\{PropagateResponseException, ServerRequest};
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -56,6 +61,40 @@ final class FacetsModalControllerTest extends FunctionalTestCase
             ['ce', 'records', 'activity', 'doktype', 'layout', 'state', 'translations'],
             array_column($payload['tabs'], 'identifier'),
         );
+    }
+
+    #[Test]
+    public function hydrateOnlyAnswersWithTheStateThePhraseDecidesAndNoConfiguration(): void
+    {
+        $request = (new ServerRequest())->withQueryParams(['phrase' => 'doktype:1 site:main under:5 solar', 'hydrate' => '1']);
+
+        $payload = $this->decode($this->subject->configuration($request));
+
+        self::assertEqualsCanonicalizing(['tabs', 'activeSite', 'pageScope', 'freetext'], array_keys($payload));
+        foreach ($payload['tabs'] as $tab) {
+            self::assertSame(['identifier', 'state'], array_keys($tab));
+        }
+        $states = array_column($payload['tabs'], 'state', 'identifier');
+        self::assertSame(['1'], $states['doktype']['doktype']);
+        self::assertSame('main', $payload['activeSite']);
+        self::assertSame(5, $payload['pageScope']);
+        self::assertSame('solar', $payload['freetext']);
+    }
+
+    #[Test]
+    public function hydrateOnlyNeverAsksAFacetForItsModalConfiguration(): void
+    {
+        $facet = $this->createMock(FacetInterface::class);
+        $facet->method('getIdentifier')->willReturn('recording');
+        $facet->method('getTokenKeys')->willReturn(['rec']);
+        $facet->method('hydrate')->willReturn(['rec' => ['1']]);
+        $facet->expects(self::never())->method('getModalConfiguration');
+
+        $payload = $this->decode($this->controllerWith($facet)->configuration(
+            (new ServerRequest())->withQueryParams(['phrase' => 'rec:1', 'hydrate' => '1']),
+        ));
+
+        self::assertSame([['identifier' => 'recording', 'state' => ['rec' => ['1']]]], $payload['tabs']);
     }
 
     #[Test]
@@ -321,6 +360,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         $payload = $this->decode($this->subject->count($request));
 
         self::assertSame(5, $payload['count']);
+        self::assertFalse($payload['truncated']);
     }
 
     #[Test]
@@ -387,7 +427,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         self::assertCount(1, $payload['favorites']);
         self::assertSame('Empty pages', $payload['favorites'][0]['label']);
 
-        $removeRequest = (new ServerRequest())->withParsedBody(['index' => 0]);
+        $removeRequest = (new ServerRequest())->withParsedBody(['tokenString' => 'is:empty']);
         $payload = $this->decode($this->subject->removeFavorite($removeRequest));
         self::assertSame([], $payload['favorites']);
     }
@@ -413,7 +453,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         ]);
         $this->subject->addFavorite($addSecond);
 
-        $removeRequest = (new ServerRequest())->withParsedBody(['index' => 0]);
+        $removeRequest = (new ServerRequest())->withParsedBody(['tokenString' => 'is:empty']);
         $payload = $this->decode($this->subject->removeFavorite($removeRequest));
         self::assertSame(['Page state: Hidden'], $payload['favorites'][0]['criteria']);
 
@@ -447,6 +487,23 @@ final class FacetsModalControllerTest extends FunctionalTestCase
     private function enableRawQueryTab(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_pagetree_facets']['enableRawQueryTab'] = '1';
+    }
+
+    private function controllerWith(FacetInterface $facet): FacetsModalController
+    {
+        return new FacetsModalController(
+            new FacetRegistry(new CollectingEventDispatcher([[$facet, 0]]), $this->get(ExtensionConfiguration::class)),
+            $this->get(TokenParser::class),
+            $this->get(TokenSerializer::class),
+            $this->get(FavoriteService::class),
+            $this->get(PhraseSummaryService::class),
+            $this->get(SessionFilterService::class),
+            $this->get(SiteFinder::class),
+            $this->get(ConnectionPool::class),
+            $this->get(FilterResolutionService::class),
+            $this->get(LivePreviewCountSettingService::class),
+            $this->get(ModalStateTokenBuilder::class),
+        );
     }
 
     /**

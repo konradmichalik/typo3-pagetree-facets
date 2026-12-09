@@ -77,7 +77,7 @@ All colours come from core CSS variables that exist in v13 and v14 and switch be
 ## Performance
 
 - The live count is the only request that follows a change: one request, debounced by 350 ms, behind the `livePreviewCount` setting.
-- No count per option or per criterion. Each would be a full filter run ([LIMITATIONS.md](../../Documentation/LIMITATIONS.md)).
+- No count per option or per criterion. Each would be a full filter run ([limitations.md](../limitations.md)).
 - Options, empty facets and search matches are derived in the browser from the configuration loaded on open.
 
 ## Accessibility

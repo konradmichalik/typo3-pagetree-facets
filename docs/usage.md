@@ -1,5 +1,7 @@
 # Usage
 
+Back to [documentation overview](README.md).
+
 ## Text view
 
 Prefer typing? The **Text** button (top bar of the filter modal) swaps the
@@ -40,13 +42,13 @@ Every built-in facet and the token keys it owns:
 | Translations | `untranslated:` `translated:` | translation completeness |
 | Forms (requires EXT:form) | `form:` | which TYPO3 Form Framework form is embedded on the page |
 | SEO (requires EXT:seo) | `seo:` | SEO metadata issues, e.g. a missing description |
-| Raw query (opt-in, see [Configuration](CONFIGURATION.md)) | `raw:` | arbitrary `field=value` conditions on any TCA table |
+| Raw query (opt-in, see [Configuration](configuration.md)) | `raw:` | arbitrary `field=value` conditions on any TCA table |
 
 `site:<identifier>` and `under:<uid>` are not facets: they are special scope
 tokens that restrict any of the above to one site or subtree.
 
 Need a criterion that isn't listed? Third parties can register their own facet,
-or add a value to an existing one; see [Extending](EXTENDING.md).
+or add a value to an existing one; see [Extending](extending.md).
 
 > [!IMPORTANT]
 > Every criterion resolves to **pages**, whatever it matches on. `ce:uploads` or

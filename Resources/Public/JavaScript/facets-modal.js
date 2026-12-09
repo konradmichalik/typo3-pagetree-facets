@@ -7,7 +7,7 @@ import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
 import { SeverityEnum } from '@typo3/backend/enum/severity.js';
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
-import { addFavorite, buildSaveFavoriteForm, favoriteRows, removeFavoriteAt } from '@konradmichalik/pagetree-facets/Filter/favorites.js';
+import { addFavorite, buildSaveFavoriteForm, favoriteRows, removeFavorite } from '@konradmichalik/pagetree-facets/Filter/favorites.js';
 import { clearChoice, renderField } from '@konradmichalik/pagetree-facets/Filter/fields.js';
 import { findFilterMatches } from '@konradmichalik/pagetree-facets/Filter/filter-search.js';
 import { clearable, decorativeIcon } from '@konradmichalik/pagetree-facets/Filter/form-controls.js';
@@ -784,7 +784,7 @@ class FacetsModal {
   #renderFavoriteChips() {
     this.#favoritesList.replaceChildren(...favoriteRows(this.#configuration.favorites ?? [], {
       onLoad: (tokenString) => this.#loadFavorite(tokenString),
-      onRemove: (index) => this.#removeFavorite(index),
+      onRemove: (tokenString) => this.#removeFavorite(tokenString),
     }));
   }
 
@@ -846,8 +846,8 @@ class FacetsModal {
     );
   }
 
-  async #removeFavorite(index) {
-    this.#adoptFavorites(await removeFavoriteAt(index));
+  async #removeFavorite(tokenString) {
+    this.#adoptFavorites(await removeFavorite(tokenString));
   }
 
   // Both endpoints answer with the complete new list, so the in-memory copy is
@@ -1006,10 +1006,11 @@ class FacetsModal {
     clearTimeout(this.#countLoadingTimer);
     this.#countLoadingTimer = window.setTimeout(() => this.#showCountLoading(seq), 10);
     let count;
+    let truncated;
     try {
       const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_count)
         .post(this.#collectFormState());
-      ({ count } = await response.resolve());
+      ({ count, truncated } = await response.resolve());
     } catch {
       // network/parse failure - keep the last known count on screen, no error
       // surfaced. Only touch the shared timer/notice if no newer call has
@@ -1036,7 +1037,7 @@ class FacetsModal {
     this.#countNotice.hidden = false;
     // No page matches every criterion: worth noticing before Apply empties the tree.
     this.#countNotice.classList.toggle('is-zero', 0 === count);
-    this.#countTextSpan.textContent = this.#matchCountLabel(count);
+    this.#countTextSpan.textContent = this.#matchCountLabel(count, truncated);
   }
 
   // Two call sites: #scheduleCountRefresh() calls it immediately, synchronously
@@ -1073,7 +1074,10 @@ class FacetsModal {
     this.#countTextSpan.hidden = false;
   }
 
-  #matchCountLabel(count) {
+  #matchCountLabel(count, truncated = false) {
+    if (truncated) {
+      return (TYPO3.lang?.['pagetreeFacets.modal.matchCount.truncated'] ?? '%d+ matching pages').replace('%d', count);
+    }
     if (0 === count) {
       return TYPO3.lang?.['pagetreeFacets.modal.matchCount.zero'] ?? 'No matching pages';
     }
@@ -1493,7 +1497,7 @@ class FacetsModal {
   // triggers the reverse (form -> field) sync.
   async #reflectTokenQuery() {
     const seq = ++this.#reflectSeq;
-    const configuration = await this.#requestConfiguration(this.#tokenField.value);
+    const configuration = await this.#hydrateConfiguration(this.#tokenField.value);
     // A newer keystroke won, or token view was left while the request was in
     // flight - either way this response is stale.
     if (seq !== this.#reflectSeq || !this.#tokenMode) {
@@ -1508,6 +1512,27 @@ class FacetsModal {
       .get();
 
     return response.resolve();
+  }
+
+  // The vocabulary loaded on open does not change while the modal is open, so a
+  // typed phrase only needs the state it decides. The one exception is the site
+  // scope: the language options depend on it, a changed scope reloads everything.
+  async #hydrateConfiguration(phrase) {
+    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.typo3_pagetree_facets_configuration)
+      .withQueryArguments({ phrase, hydrate: 1 })
+      .get();
+    const hydration = await response.resolve();
+    if ((hydration.activeSite ?? null) !== (this.#configuration.activeSite ?? null)) {
+      return this.#requestConfiguration(phrase);
+    }
+    const states = new Map(hydration.tabs.map((tab) => [tab.identifier, tab.state]));
+
+    return {
+      ...this.#configuration,
+      tabs: this.#configuration.tabs.map((tab) => ({ ...tab, state: states.get(tab.identifier) ?? {} })),
+      pageScope: hydration.pageScope,
+      freetext: hydration.freetext,
+    };
   }
 
   // Replace the hydrated state wholesale and bring every derived surface with

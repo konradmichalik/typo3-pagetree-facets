@@ -62,7 +62,7 @@ final class FilterResolutionServiceTest extends TestCase
     #[Test]
     public function countReturnsTheSizeOfTheResolvedResult(): void
     {
-        self::assertSame(2, $this->createService()->count(
+        self::assertSame(['count' => 2, 'truncated' => false], $this->createService()->count(
             [new Token('doktype', ['1'], 'doktype:1'), new Token('is', ['empty'], 'is:empty')],
             $this->createContext(),
         ));
@@ -151,7 +151,120 @@ final class FilterResolutionServiceTest extends TestCase
         $context = $this->createContext();
 
         self::assertSame([10, 20], $service->resolve($tokens, $context));
-        self::assertSame(2, $service->count($tokens, $context));
+        self::assertSame(['count' => 2, 'truncated' => false], $service->count($tokens, $context));
+    }
+
+    #[Test]
+    public function aResultAboveTheCeilingIsCutToIt(): void
+    {
+        $result = $this->createService([], [], [], range(1, 30001))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertCount(30000, $result['uids']);
+        self::assertTrue($result['truncated']);
+    }
+
+    #[Test]
+    public function theCutKeepsTheLowestUidsWhateverOrderTheFacetReturnedThem(): void
+    {
+        $result = $this->createService([], [], [], array_reverse(range(1, 30001)))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertSame(1, $result['uids'][0]);
+        self::assertSame(30000, $result['uids'][29999]);
+    }
+
+    #[Test]
+    public function aResultAtTheCeilingIsNotTruncated(): void
+    {
+        $result = $this->createService([], [], [], range(1, 30000))->resolveWithinLimit(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertNotNull($result);
+        self::assertCount(30000, $result['uids']);
+        self::assertFalse($result['truncated']);
+    }
+
+    #[Test]
+    public function theCeilingIsHalvedInAWorkspace(): void
+    {
+        // The core binds the list twice when a workspace is active.
+        $service = $this->createService([], [], [], range(1, 15001));
+        $tokens = [new Token('doktype', ['1'], 'doktype:1')];
+
+        $inWorkspace = $service->resolveWithinLimit($tokens, $this->createContext(null, 1));
+        $live = $service->resolveWithinLimit($tokens, $this->createContext());
+
+        self::assertNotNull($inWorkspace);
+        self::assertCount(15000, $inWorkspace['uids']);
+        self::assertTrue($inWorkspace['truncated']);
+        self::assertNotNull($live);
+        self::assertFalse($live['truncated']);
+    }
+
+    #[Test]
+    public function countReportsTheCeilingAndThatTheResultWasCut(): void
+    {
+        $count = $this->createService([], [], [], range(1, 30001))->count(
+            [new Token('doktype', ['1'], 'doktype:1')],
+            $this->createContext(),
+        );
+
+        self::assertSame(['count' => 30000, 'truncated' => true], $count);
+    }
+
+    #[Test]
+    public function resolutionStopsAtTheFirstCriterionWithoutAnyMatch(): void
+    {
+        // Every further criterion would be ANDed with an empty set.
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::once())->method('getMatchingPageUids')->with('nothing')->willReturn([]);
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve(
+            [new Token(Token::FREETEXT, ['nothing'], 'nothing'), new Token(Token::FREETEXT, ['other'], 'other')],
+            $this->createContext(),
+        );
+
+        self::assertSame([], $uids);
+    }
+
+    #[Test]
+    public function onlyTheFirstTwentyFiveCriteriaOfAPhraseAreResolved(): void
+    {
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::exactly(25))->method('getMatchingPageUids')->willReturn([10, 20]);
+        $tokens = array_map(
+            static fn (int $number): Token => new Token(Token::FREETEXT, ['word'.$number], 'word'.$number),
+            range(1, 30),
+        );
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve($tokens, $this->createContext());
+
+        self::assertSame([10, 20], $uids);
+    }
+
+    #[Test]
+    public function unknownTokensDoNotCountTowardsTheCriteriaCap(): void
+    {
+        $queryHelper = $this->createMock(ContentQueryHelper::class);
+        $queryHelper->expects(self::once())->method('getMatchingPageUids')->with('solar')->willReturn([10]);
+        $tokens = array_map(
+            static fn (int $number): Token => new Token('bogus', [(string) $number], 'bogus:'.$number),
+            range(1, 30),
+        );
+        $tokens[] = new Token(Token::FREETEXT, ['solar'], 'solar');
+
+        $uids = $this->createService([], [], [], [10, 20, 30, 40], $queryHelper)->resolve($tokens, $this->createContext());
+
+        self::assertSame([10], $uids);
     }
 
     /**
@@ -160,7 +273,7 @@ final class FilterResolutionServiceTest extends TestCase
      * @param array<int, int>          $pidMap
      * @param list<int>                $doktypeUids
      */
-    private function createService(array $siteMap = [], array $freetextUids = [], array $pidMap = [], array $doktypeUids = [10, 20, 30, 40]): FilterResolutionService
+    private function createService(array $siteMap = [], array $freetextUids = [], array $pidMap = [], array $doktypeUids = [10, 20, 30, 40], ?ContentQueryHelper $queryHelper = null): FilterResolutionService
     {
         // Auto-generate pidMap from siteMap when not explicitly provided
         if ([] === $pidMap && [] !== $siteMap) {
@@ -188,10 +301,12 @@ final class FilterResolutionServiceTest extends TestCase
             $extensionConfigurationStub,
         );
 
-        $queryHelper = self::createStub(ContentQueryHelper::class);
-        $queryHelper->method('getMatchingPageUids')->willReturnCallback(
-            static fn (string $needle): array => $freetextUids[$needle] ?? [],
-        );
+        if (null === $queryHelper) {
+            $queryHelper = self::createStub(ContentQueryHelper::class);
+            $queryHelper->method('getMatchingPageUids')->willReturnCallback(
+                static fn (string $needle): array => $freetextUids[$needle] ?? [],
+            );
+        }
 
         $ancestry = self::createStub(PageAncestryService::class);
         $ancestry->method('buildPidMap')->willReturn($pidMap);
@@ -241,13 +356,13 @@ final class FilterResolutionServiceTest extends TestCase
         return $siteFinder;
     }
 
-    private function createContext(?string $siteIdentifier = null): FilterContext
+    private function createContext(?string $siteIdentifier = null, int $workspaceId = 0): FilterContext
     {
         $backendUser = self::createStub(BackendUserAuthentication::class);
         $backendUser->method('getTSConfig')->willReturn([]);
         $backendUser->method('isAdmin')->willReturn(true);
-        $backendUser->workspace = 0;
+        $backendUser->workspace = $workspaceId;
 
-        return new FilterContext($backendUser, 0, $siteIdentifier);
+        return new FilterContext($backendUser, $workspaceId, $siteIdentifier);
     }
 }

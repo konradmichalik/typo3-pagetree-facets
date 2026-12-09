@@ -1,5 +1,7 @@
 # Configuration
 
+Back to [documentation overview](README.md).
+
 ## Extension settings
 
 You can find the extension settings in the TYPO3 backend under

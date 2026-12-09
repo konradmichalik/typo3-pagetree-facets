@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\PagetreeFacets\Service;
 
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Context\Context;
 
 use function array_slice;
 use function count;
@@ -28,7 +29,7 @@ use function is_array;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final class FavoriteService
+final readonly class FavoriteService
 {
     private const UC_KEY = 'typo3_pagetree_facets';
 
@@ -38,6 +39,8 @@ final class FavoriteService
     private const MAX_FAVORITES = 50;
     private const MAX_LABEL_LENGTH = 255;
     private const MAX_TOKEN_LENGTH = 2000;
+
+    public function __construct(private Context $context) {}
 
     /**
      * @return list<array{label: string, tokenString: string, createdAt: int}>
@@ -75,7 +78,7 @@ final class FavoriteService
         $favorites[] = [
             'label' => $label,
             'tokenString' => $tokenString,
-            'createdAt' => time(),
+            'createdAt' => (int) $this->context->getPropertyFromAspect('date', 'timestamp'),
         ];
         // Keep only the most recent entries - drops the oldest once at the cap.
         if (count($favorites) > self::MAX_FAVORITES) {
@@ -84,11 +87,20 @@ final class FavoriteService
         $this->persist($backendUser, $favorites);
     }
 
-    public function removeFavorite(BackendUserAuthentication $backendUser, int $index): void
+    /**
+     * By phrase, not position: a list that changed meanwhile (second tab, other
+     * device) would make an index delete another favorite. An unknown phrase changes nothing.
+     */
+    public function removeFavorite(BackendUserAuthentication $backendUser, string $tokenString): void
     {
         $favorites = $this->getFavorites($backendUser);
-        unset($favorites[$index]);
-        $this->persist($backendUser, array_values($favorites));
+        $remaining = array_values(array_filter(
+            $favorites,
+            static fn (array $favorite): bool => $favorite['tokenString'] !== $tokenString,
+        ));
+        if (count($remaining) !== count($favorites)) {
+            $this->persist($backendUser, $remaining);
+        }
     }
 
     /**

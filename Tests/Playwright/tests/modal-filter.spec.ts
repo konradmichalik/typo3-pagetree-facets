@@ -181,4 +181,3 @@ test('the loading skeleton renders with a real, visible color', async ({ page })
   const backgroundColor = await skeleton.evaluate((el) => window.getComputedStyle(el).backgroundColor);
   expect(backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
 });
-

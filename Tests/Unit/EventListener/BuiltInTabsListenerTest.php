@@ -24,6 +24,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 use TYPO3\CMS\Backend\View\BackendLayoutView;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Schema\SearchableSchemaFieldsCollector;
@@ -131,7 +132,7 @@ final class BuiltInTabsListenerTest extends TestCase
         $listener = new BuiltInTabsListener(
             new ContentElementTab($queryHelper),
             new RecordsTab($queryHelper, $packageManager),
-            new ActivityTab($queryHelper),
+            new ActivityTab($queryHelper, new Context()),
             new DoktypeTab($queryHelper),
             new LayoutTab($queryHelper, self::createStub(BackendLayoutView::class), self::createStub(SiteFinder::class)),
             new PageStateTab($queryHelper, $optionRegistry),

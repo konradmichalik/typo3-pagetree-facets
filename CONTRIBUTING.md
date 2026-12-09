@@ -24,35 +24,47 @@ ddev composer install
 
 ```bash
 # All linters
-ddev cgl lint
+ddev composer cgl lint
 
 # Specific linters
-ddev cgl lint:composer
-ddev cgl lint:editorconfig
-ddev cgl lint:php
+ddev composer cgl lint:composer
+ddev composer cgl lint:editorconfig
+ddev composer cgl lint:language
+ddev composer cgl lint:php
 
 # Fix all CGL issues
-ddev cgl fix
+ddev composer cgl fix
 
 # Fix specific CGL issues
-ddev cgl fix:composer
-ddev cgl fix:editorconfig
-ddev cgl fix:php
+ddev composer cgl fix:composer
+ddev composer cgl fix:editorconfig
+ddev composer cgl fix:php
 ```
 
 ## Run static code analysis
 
 ```bash
 # All static code analyzers
-ddev cgl sca
+ddev composer cgl sca
 
 # Specific static code analyzers
-ddev cgl sca:php
+ddev composer cgl sca:php
+
+# Composer dependency analysis
+ddev composer cgl analyze
+```
+
+## Run migrations
+
+```bash
+# Rector, dry run first
+ddev composer cgl migration:rector -- --dry-run
+ddev composer cgl migration
 ```
 
 ## Run tests
 
-The test suite has three layers: PHPUnit (unit + functional), Vitest (JavaScript
+The test suite has three layers: PHPUnit (unit and functional), Vitest (JavaScript
 unit tests, jsdom), and Playwright (end-to-end, against a running ddev instance).
 
 ```bash
@@ -62,7 +74,7 @@ ddev composer test:unit
 # Functional tests
 ddev composer test:functional
 
-# Unit tests with code coverage
+# Full suite with code coverage (pcov)
 ddev composer test:coverage
 ```
 
@@ -87,29 +99,28 @@ ddev exec env TYPO3_VERSION=13 npx playwright test    # against the v13 instance
 
 Chromium and its system libraries are installed into the container's own
 filesystem rather than a mounted volume, so `ddev restart` discards them and both
-steps have to be repeated — the symptom is
+steps have to be repeated. The symptom is
 `browserType.launch: Executable doesn't exist`. Adding the libraries to
 `webimage_extra_packages` in `.ddev/config.yaml` would make them survive, at the
 cost of installing them for everyone who never runs the E2E suite.
 
 ## TYPO3 Setup
 
-For testing the extension in a running backend, you need to set up the TYPO3 instance.
+For testing the extension, you need to set up the TYPO3 instances.
 
 ```bash
-# Install a supported TYPO3 version
-ddev install 14
-ddev install 13
-
-# Install both at once
+# Install all TYPO3 versions, which are supported by the extension
 ddev install all
+
+# Or install specific TYPO3 versions
+ddev install 13
+ddev install 14
 
 # Open the overview page
 ddev launch
 
 # Run TYPO3 specific commands
 ddev 14 typo3 cache:flush
-ddev 14 composer install
 ddev all typo3 database:updateschema
 ```
 

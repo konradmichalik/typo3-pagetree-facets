@@ -38,9 +38,16 @@ return Config::create()
             DocBlockHeader::fromComposer()->__toArray(),
         ),
     )
+    ->withRule(
+        RuleSet::fromArray([
+            // Subclasses override these getters on purpose, see the finalInAbstractClass baseline entries.
+            'final_public_method_for_abstract_class' => false,
+        ]),
+    )
     ->withFinder(
         static fn (Finder $finder) => $finder
             ->in($rootPath)
+            ->exclude(['.ddev'])
             ->notPath(['ext_emconf.php']),
     )
 ;

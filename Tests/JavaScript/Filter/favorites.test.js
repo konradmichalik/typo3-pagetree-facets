@@ -3,7 +3,7 @@ import {
   addFavorite,
   buildSaveFavoriteForm,
   favoriteRows,
-  removeFavoriteAt,
+  removeFavorite,
 } from '@konradmichalik/pagetree-facets/Filter/favorites.js';
 import { requests, resetAjaxStub, respondWith } from '../Stubs/typo3/core/ajax/ajax-request.js';
 
@@ -67,13 +67,13 @@ describe('favoriteRows', () => {
     expect(onLoad).toHaveBeenCalledWith('doktype:4 is:empty');
   });
 
-  it('removes by index, since that is what the endpoint takes', () => {
+  it('removes by phrase, so a list that changed meanwhile cannot hit another favorite', () => {
     const onRemove = vi.fn();
     const rows = favoriteRows(favorites, { onLoad: vi.fn(), onRemove });
 
     rows[1].querySelector('.pagetree-facets__favorite-remove').click();
 
-    expect(onRemove).toHaveBeenCalledWith(1);
+    expect(onRemove).toHaveBeenCalledWith('doktype:4 is:empty');
   });
 
   it('names the remove button after its favorite', () => {
@@ -179,10 +179,10 @@ describe('the round trips', () => {
     ]);
   });
 
-  it('posts the index when removing and returns the new list', async () => {
+  it('posts the phrase when removing and returns the new list', async () => {
     respondWith(() => ({ favorites: [favorites[0]] }));
 
-    await expect(removeFavoriteAt(1)).resolves.toEqual([favorites[0]]);
-    expect(requests()).toEqual([{ url: '/favorite/remove', body: { index: 1 } }]);
+    await expect(removeFavorite('doktype:4 is:empty')).resolves.toEqual([favorites[0]]);
+    expect(requests()).toEqual([{ url: '/favorite/remove', body: { tokenString: 'doktype:4 is:empty' } }]);
   });
 });

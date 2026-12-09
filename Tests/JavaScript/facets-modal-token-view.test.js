@@ -9,6 +9,7 @@ import {
   requests,
   resetHarness,
   type,
+  urls,
 } from './Support/modal-harness.js';
 
 /*
@@ -108,6 +109,41 @@ describe('typing a phrase', () => {
     await expect.poll(() => control(modal, 'state[is]', 'empty').checked).toBe(true);
     expect(control(modal, 'state[is]', 'hidden').checked).toBe(false);
     expect(chipLabels(modal)).toEqual(['Page state: Empty']);
+  });
+
+  it('asks for the state the phrase decides, not for the whole configuration again', async () => {
+    const favorites = [{ label: 'Hidden pages', tokenString: 'is:hidden', criteria: ['Page state: Hidden'] }];
+    const { modal } = await openModal({ configuration: hydratingFixture, favorites });
+    const field = await enterTokenMode(modal);
+    const siteOptions = modal.querySelector('[data-role="site-scope"]').options.length;
+
+    type(field, 'is:empty');
+
+    await expect.poll(() => control(modal, 'state[is]', 'empty').checked).toBe(true);
+    // What the slim response does not carry is kept from the configuration loaded on open.
+    expect(siteOptions).toBeGreaterThan(1);
+    expect(modal.querySelector('[data-role="site-scope"]').options).toHaveLength(siteOptions);
+    expect(modal.querySelectorAll('.pagetree-facets__favorite')).toHaveLength(1);
+    const asked = requests().filter((request) => request.url === urls.configuration);
+    expect(asked.map((request) => request.args.hydrate)).toEqual([undefined, 1]);
+  });
+
+  it('asks for the whole configuration when the phrase changes the site scope', async () => {
+    // The language options of the translations tab depend on the site scope.
+    const { modal } = await openModal({
+      phrase: 'site:main',
+      configuration: (phrase) => hydratingFixture(
+        phrase,
+        configurationFixture({ activeSite: phrase.includes('site:main') ? 'main' : undefined }),
+      ),
+    });
+    const field = await enterTokenMode(modal);
+
+    type(field, 'is:hidden');
+
+    await expect.poll(() => modal.querySelector('[data-role="site-scope"]').value).toBe('');
+    const asked = requests().filter((request) => request.url === urls.configuration);
+    expect(asked.map((request) => request.args.hydrate)).toEqual([undefined, 1, undefined]);
   });
 
   it('tolerates having no site scope or page scope control to re-hydrate', async () => {
