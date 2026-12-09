@@ -124,6 +124,29 @@ test('the match count sits in the footer, left of the buttons', async ({ page })
   expect(countBox!.x + countBox!.width).toBeLessThan(cancelBox!.x);
 });
 
+test('opening the favorite name form next to wrapping chips moves nothing below it', async ({ page }) => {
+  const modal = new FacetsModalPage(page);
+
+  await modal.open();
+  const options = page.locator('typo3-backend-modal .pagetree-facets__panel:visible input[type="checkbox"]');
+  for (let i = 0; i < 8; i++) {
+    await options.nth(i).check();
+  }
+  const chips = modal.chips();
+  await expect(chips).toHaveCount(8);
+  // Only wrapping chips can rewrap when the form takes more width than the links.
+  const firstTop = (await chips.first().boundingBox())!.y;
+  const lastTop = (await chips.last().boundingBox())!.y;
+  expect(lastTop).toBeGreaterThan(firstTop);
+
+  const body = page.locator('typo3-backend-modal .pagetree-facets__body');
+  const before = (await body.boundingBox())!.y;
+  await page.locator('typo3-backend-modal .pagetree-facets__favorite-add').click();
+  await expect(page.locator('typo3-backend-modal .pagetree-facets__favorite-form input')).toBeFocused();
+
+  expect((await body.boundingBox())!.y).toBe(before);
+});
+
 test('the footer Cancel and Apply buttons render their icons as real, resolved icons', async ({ page }) => {
   const modal = new FacetsModalPage(page);
 
