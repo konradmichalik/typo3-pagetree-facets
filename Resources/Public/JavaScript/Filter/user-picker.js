@@ -75,6 +75,7 @@ class UserPicker {
   #input;
   #results;
   #resultsId;
+  #status;
   #currentUser;
   #currentUserLabel;
   #pinned;
@@ -108,13 +109,14 @@ class UserPicker {
     this.#input = this.#buildInput(tab, field);
     this.#results = this.#buildResults();
     this.#input.setAttribute('aria-controls', this.#resultsId);
+    this.#status = this.#buildStatus();
 
     this.#seedFromState(state);
     this.#bindInputEvents();
 
     this.#element = document.createElement('div');
     this.#element.className = 'pagetree-facets__user-picker';
-    this.#element.append(clearable(this.#input), this.#results);
+    this.#element.append(clearable(this.#input), this.#status, this.#results);
   }
 
   get element() {
@@ -146,6 +148,23 @@ class UserPicker {
     input.setAttribute('aria-expanded', 'false');
 
     return input;
+  }
+
+  // Says why the list stays empty: a query still too short, or one nobody matches.
+  #buildStatus() {
+    const status = document.createElement('p');
+    status.className = 'pagetree-facets__user-status form-text';
+    status.setAttribute('aria-live', 'polite');
+
+    return status;
+  }
+
+  #setStatus(text) {
+    this.#status.textContent = text;
+    // The line moved the list's anchor, which sits below the whole picker.
+    if (!this.#results.hidden) {
+      this.#show();
+    }
   }
 
   #buildResults() {
@@ -214,7 +233,14 @@ class UserPicker {
       // Delayed so a mouse click outside the input (that isn't one of our own
       // suggestion buttons, which prevent this via mousedown below) still gets a
       // chance to register before the list disappears.
-      window.setTimeout(() => this.#hide(), BLUR_HIDE_DELAY_MS);
+      window.setTimeout(() => {
+        // Focus came back meanwhile: the list and the status still apply.
+        if (document.activeElement === this.#input) {
+          return;
+        }
+        this.#hide();
+        this.#setStatus('');
+      }, BLUR_HIDE_DELAY_MS);
     });
   }
 
@@ -225,15 +251,23 @@ class UserPicker {
     const query = this.#input.value.trim();
     const token = ++this.#searchToken;
     if (!this.#searchable || query.length < MIN_QUERY_LENGTH) {
+      this.#setStatus(this.#searchable && '' !== query
+        ? (TYPO3.lang?.['pagetreeFacets.modal.userSearch.tooShort'] ?? 'Type at least %d characters to search users').replace('%d', String(MIN_QUERY_LENGTH))
+        : '');
       this.#renderSuggestions([]);
 
       return;
     }
+    this.#setStatus('');
     this.#debounceTimer = window.setTimeout(async () => {
       const users = await searchUsers(query);
       if (token !== this.#searchToken) {
         return; // a newer query has started since - this response is stale
       }
+      // A function replacement keeps `$&` and friends in the query literal.
+      this.#setStatus(0 === users.length
+        ? (TYPO3.lang?.['pagetreeFacets.modal.userSearch.noMatch'] ?? 'No user matches "%s"').replace('%s', () => query)
+        : '');
       this.#renderSuggestions(users);
     }, SEARCH_DEBOUNCE_MS);
   }
@@ -331,6 +365,13 @@ class UserPicker {
       button.append(decorativeIcon(item.icon));
     }
     button.append(document.createTextNode(item.label));
+    // Still offered, since a disabled account can have edited pages.
+    if (item.disabled) {
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-default pagetree-facets__user-disabled';
+      badge.textContent = TYPO3.lang?.['pagetreeFacets.modal.userDisabled'] ?? 'Account disabled';
+      button.append(' ', badge);
+    }
     // Keeps focus on the input for mouse clicks too, so selecting a suggestion
     // never needs the blur/setTimeout dance to "just work".
     button.addEventListener('mousedown', (event) => event.preventDefault());
@@ -344,6 +385,7 @@ class UserPicker {
     this.#input.dataset.value = value;
     this.#input.dataset.label = label;
     this.#hide();
+    this.#setStatus('');
     this.#input.focus();
     this.#input.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -374,6 +416,8 @@ class UserPicker {
     }
     const rootRect = root.getBoundingClientRect();
     const inputRect = this.#input.getBoundingClientRect();
+    // Below the whole picker, so the status line under the field stays visible.
+    const pickerBottom = this.#element.getBoundingClientRect().bottom;
     // Positioned and sized before measuring: as an in-flow child of the root the
     // list would report a different height.
     this.#results.style.position = 'absolute';
@@ -385,7 +429,7 @@ class UserPicker {
     // In a short window the root's min-height outgrows .modal-body, so its own
     // edges lie outside the visible area.
     const bodyRect = root.closest('.modal-body')?.getBoundingClientRect() ?? rootRect;
-    const spaceBelow = Math.min(rootRect.bottom, bodyRect.bottom) - inputRect.bottom - DROPDOWN_GAP_PX;
+    const spaceBelow = Math.min(rootRect.bottom, bodyRect.bottom) - pickerBottom - DROPDOWN_GAP_PX;
     const spaceAbove = inputRect.top - Math.max(rootRect.top, bodyRect.top) - DROPDOWN_GAP_PX;
     const above = listHeight > spaceBelow && spaceAbove > spaceBelow;
     const space = above ? spaceAbove : spaceBelow;
@@ -394,7 +438,7 @@ class UserPicker {
     }
     const top = above
       ? inputRect.top - rootRect.top - DROPDOWN_GAP_PX - Math.min(listHeight, space)
-      : inputRect.bottom - rootRect.top + DROPDOWN_GAP_PX;
+      : pickerBottom - rootRect.top + DROPDOWN_GAP_PX;
     this.#results.style.top = `${top}px`;
     this.#input.setAttribute('aria-expanded', 'true');
 
@@ -426,7 +470,7 @@ class UserPicker {
 }
 
 /**
- * @returns {Promise<Array<{uid: number, label: string}>>} empty on failure - a
+ * @returns {Promise<Array<{uid: number, label: string, disabled: boolean}>>} empty on failure - a
  *   broken suggestion lookup must not break typing.
  */
 async function searchUsers(query) {

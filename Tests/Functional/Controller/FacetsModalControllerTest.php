@@ -167,7 +167,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
         $request = (new ServerRequest())->withQueryParams(['q' => 'jane']);
         $payload = $this->decode($this->subject->users($request));
 
-        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)']], $payload['users']);
+        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)', 'disabled' => false]], $payload['users']);
     }
 
     #[Test]
@@ -180,12 +180,21 @@ final class FacetsModalControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function usersKeepsDisabledUsersAndFlagsThem(): void
+    {
+        $request = (new ServerRequest())->withQueryParams(['q' => 'retired']);
+        $payload = $this->decode($this->subject->users($request));
+
+        self::assertSame([['uid' => 5, 'label' => 'Retired Author (retired)', 'disabled' => true]], $payload['users']);
+    }
+
+    #[Test]
     public function usersResolvesAnExactUidLookupIgnoringAnyQuery(): void
     {
         $request = (new ServerRequest())->withQueryParams(['uid' => '2', 'q' => 'this is ignored']);
         $payload = $this->decode($this->subject->users($request));
 
-        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)']], $payload['users']);
+        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)', 'disabled' => false]], $payload['users']);
     }
 
     #[Test]
@@ -242,7 +251,7 @@ final class FacetsModalControllerTest extends FunctionalTestCase
 
         $payload = $this->decode($this->subject->users((new ServerRequest())->withQueryParams(['q' => 'jane'])));
 
-        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)']], $payload['users']);
+        self::assertSame([['uid' => 2, 'label' => 'Jane Doe (jane)', 'disabled' => false]], $payload['users']);
     }
 
     #[Test]

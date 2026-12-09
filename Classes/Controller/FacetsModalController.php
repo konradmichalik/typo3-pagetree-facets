@@ -190,7 +190,7 @@ final readonly class FacetsModalController
         // be the author of pages that must stay findable - so it stays offered.
         $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
         $queryBuilder
-            ->select('uid', 'username', 'realName')
+            ->select('uid', 'username', 'realName', 'disable')
             ->from('be_users')
             ->orderBy('username')
             ->setMaxResults(20);
@@ -211,6 +211,7 @@ final readonly class FacetsModalController
             static fn (array $row): array => [
                 'uid' => (int) $row['uid'],
                 'label' => '' !== $row['realName'] ? sprintf('%s (%s)', $row['realName'], $row['username']) : $row['username'],
+                'disabled' => (bool) $row['disable'],
             ],
             $queryBuilder->executeQuery()->fetchAllAssociative(),
         )]);
