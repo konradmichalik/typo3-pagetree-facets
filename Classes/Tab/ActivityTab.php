@@ -14,7 +14,9 @@ declare(strict_types=1);
 namespace KonradMichalik\PagetreeFacets\Tab;
 
 use KonradMichalik\PagetreeFacets\Api\FilterContext;
+use KonradMichalik\PagetreeFacets\Service\ContentQueryHelper;
 use KonradMichalik\PagetreeFacets\Token\Token;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\DataHandling\History\RecordHistoryStore;
@@ -33,6 +35,11 @@ use TYPO3\CMS\Core\DataHandling\History\RecordHistoryStore;
 final class ActivityTab extends AbstractPagesQueryTab
 {
     private const PRESETS = ['<7d', '<30d', '<6m', '<1y', '>6m', '>1y'];
+
+    public function __construct(ContentQueryHelper $queryHelper, private readonly Context $context)
+    {
+        parent::__construct($queryHelper);
+    }
 
     public function getIdentifier(): string
     {
@@ -188,16 +195,22 @@ final class ActivityTab extends AbstractPagesQueryTab
         $queryBuilder = $this->queryHelper->createQueryBuilder('sys_history', $context);
         $queryBuilder->getRestrictions()->removeAll();
         $queryBuilder
-            ->select('recuid')
+            ->select('history.recuid')
             ->distinct()
-            ->from('sys_history')
+            ->from('sys_history', 'history')
+            // recuid of a translation is the translation's own uid, which the
+            // tree never renders.
+            ->innerJoin('history', 'pages', 'page', (string) $queryBuilder->expr()->and(
+                $queryBuilder->expr()->eq('page.uid', $queryBuilder->quoteIdentifier('history.recuid')),
+                $queryBuilder->expr()->eq('page.sys_language_uid', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+            ))
             ->where(
-                $queryBuilder->expr()->eq('tablename', $queryBuilder->createNamedParameter('pages')),
-                $queryBuilder->expr()->eq('userid', $queryBuilder->createNamedParameter($userId, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('history.tablename', $queryBuilder->createNamedParameter('pages')),
+                $queryBuilder->expr()->eq('history.userid', $queryBuilder->createNamedParameter($userId, Connection::PARAM_INT)),
                 // Without this the two keys would be indistinguishable and "edited
                 // by" would also claim pages the user only ever created (and moves,
                 // deletes and stage changes on top).
-                $queryBuilder->expr()->eq('actiontype', $queryBuilder->createNamedParameter($actionType, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('history.actiontype', $queryBuilder->createNamedParameter($actionType, Connection::PARAM_INT)),
             );
 
         return array_map(intval(...), $queryBuilder->executeQuery()->fetchFirstColumn());
@@ -219,6 +232,6 @@ final class ActivityTab extends AbstractPagesQueryTab
             'y' => 86400 * 365,
         };
 
-        return [$match['op'], time() - $seconds];
+        return [$match['op'], (int) $this->context->getPropertyFromAspect('date', 'timestamp') - $seconds];
     }
 }

@@ -161,7 +161,7 @@ Rules for the row:
 ## Performance
 
 - The live count is the only request that follows a change: one request, debounced by 350 ms, behind the `livePreviewCount` setting.
-- No count per option, per suggestion or per removable criterion. Each one would be a full filter run, plus one rootline per match when a scope is set ([LIMITATIONS.md](../../Documentation/LIMITATIONS.md)).
+- No count per option, per suggestion or per removable criterion. Each one would be a full filter run, plus one rootline per match when a scope is set ([limitations.md](../limitations.md)).
 - Options, keys, values, empty facets and search matches are derived in the browser from the configuration response.
 - The user search is the only other request, and only from the user picker.
 

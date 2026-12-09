@@ -4,9 +4,11 @@ on:
     tags:
       - '*'
 
+permissions: {}
+
 jobs:
   ter-publish:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/release-typo3.yml@c460c0166a646cb65fd059c8d2f7d895ff3c787b # 0.1.0
+    uses: konradmichalik/reusable-github-actions/.github/workflows/release-typo3.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
     permissions:
       contents: write
     secrets:

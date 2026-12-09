@@ -63,16 +63,24 @@ final readonly class FacetsModalController
             $siteIdentifier,
         );
 
-        $tabs = $this->buildTabs($context, $tokens);
-
-        return new JsonResponse([
-            'tabs' => $tabs,
-            'sites' => $this->buildSiteOptions($backendUser),
+        $phraseState = [
             'activeSite' => $siteIdentifier,
             // "under:<uid>" scope, set from the modal's "current page and its
             // subpages" toggle - null when no such scope is active.
             'pageScope' => $this->extractPageScope($tokens),
             'freetext' => $this->extractFreetext($tokens),
+        ];
+        // Token view re-hydrates the form on every edit. Only the state depends
+        // on the phrase, the tab vocabulary and the favorites do not.
+        if ('1' === ($request->getQueryParams()['hydrate'] ?? '')) {
+            return new JsonResponse(['tabs' => $this->hydrateTabs($context, $tokens)] + $phraseState);
+        }
+
+        $tabs = $this->buildTabs($context, $tokens);
+
+        return new JsonResponse([
+            'tabs' => $tabs,
+            'sites' => $this->buildSiteOptions($backendUser),
             // Saved phrases are listed by what they filter for, not by their
             // syntax. Resolved against the tab vocabulary just built above, so
             // no tab is asked for its options twice.
@@ -80,7 +88,7 @@ final readonly class FacetsModalController
                 $this->favoriteService->getFavorites($backendUser),
                 $tabs,
             ),
-        ]);
+        ] + $phraseState);
     }
 
     public function serialize(ServerRequestInterface $request): JsonResponse
@@ -114,7 +122,7 @@ final readonly class FacetsModalController
             '' !== $siteIdentifier ? $siteIdentifier : null,
         );
 
-        return new JsonResponse(['count' => $this->filterResolutionService->count($tokens, $context)]);
+        return new JsonResponse($this->filterResolutionService->count($tokens, $context) ?? ['count' => null]);
     }
 
     public function addFavorite(ServerRequestInterface $request): JsonResponse
@@ -134,7 +142,7 @@ final readonly class FacetsModalController
     {
         $backendUser = $this->requireEnabledUser();
         $body = (array) ($request->getParsedBody() ?? []);
-        $this->favoriteService->removeFavorite($backendUser, (int) ($body['index'] ?? -1));
+        $this->favoriteService->removeFavorite($backendUser, (string) ($body['tokenString'] ?? ''));
 
         return new JsonResponse(['favorites' => $this->describedFavorites($backendUser)]);
     }
@@ -241,6 +249,21 @@ final readonly class FacetsModalController
             $this->favoriteService->getFavorites($backendUser),
             $this->buildTabs($context, []),
         );
+    }
+
+    /**
+     * @param list<Token> $tokens
+     *
+     * @return list<array{identifier: string, state: array<string, mixed>}>
+     */
+    private function hydrateTabs(FilterContext $context, array $tokens): array
+    {
+        $tabs = [];
+        foreach ($this->facetRegistry->getFacets($context->backendUser) as $facet) {
+            $tabs[] = ['identifier' => $facet->getIdentifier(), 'state' => $facet->hydrate($tokens)];
+        }
+
+        return $tabs;
     }
 
     /**

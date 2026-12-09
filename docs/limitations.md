@@ -1,5 +1,7 @@
 # Known Limitations & Assumptions
 
+Back to [documentation overview](README.md).
+
 - **Scopes are applied as a post-filter.** `site:<identifier>` and `under:<uid>`
   do not restrict the query up front; they filter the already-matched UID set by
   resolving each page's rootline. This is intentional: it avoids materializing a
@@ -8,6 +10,18 @@
   (e.g. `is:empty site:main` on an installation with thousands of empty pages)
   resolves one rootline per matched page; pair it with a narrower criterion if it
   ever feels slow.
+- **A phrase applies at most 25 criteria.** Every criterion costs at least one
+  query, so criteria beyond the 25th are ignored, the way unknown tokens are.
+  Resolution also stops at the first criterion without any match, the result is
+  empty then whatever follows.
+- **The tree shows at most 30,000 matches, 15,000 in a workspace.** The core binds
+  the matching UIDs as one array parameter, and the statement fails once the
+  placeholder limit of the database is exceeded. A broader result is cut to the
+  ceiling, and the live count in the modal reads "30000+" ("15000+" in a
+  workspace). Narrow the filter to see the rest. The ceiling applies to the
+  installation-wide matches, before the core drops the pages outside a user's web
+  mounts, so an editor with restricted mounts can hit it on matches that are not
+  theirs.
 - **`layout:` matches the layout set on the page itself, not the effective one.**
   A page that leaves `backend_layout` empty and only inherits a parent's
   `backend_layout_next_level` is not a match. Resolving inheritance would mean

@@ -64,6 +64,10 @@ interface FacetInterface
     /**
      * Declarative modal UI schema rendered by the generic modal JS.
      *
+     * Asked once when the modal opens and again when the site scope changes. A
+     * phrase typed in the token view only reaches hydrate(), so the schema must not
+     * vary with anything but the context.
+     *
      * Shape:
      * [
      *   'fields' => [

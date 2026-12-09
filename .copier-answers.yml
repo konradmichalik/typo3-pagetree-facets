@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 0.2.2
+_src_path: https://github.com/konradmichalik/typo3-extension-template.git
+author_email: hej@konradmichalik.dev
+author_name: Konrad Michalik
+category: be
+composer_name: konradmichalik/typo3-pagetree-facets
+copyright_year: 2026
+description: Filterable page tree with an extensible filter tab API, for TYPO3 v13
+    and v14.
+extension_key: typo3_pagetree_facets
+functional_tests: true
+icon_file: Extension.png
+php_min: '8.2'
+php_namespace: KonradMichalik\PagetreeFacets
+repository_name: typo3-pagetree-facets
+ter_publish: true
+title: Pagetree Facets
+typo3_constraint: ^13.4.0 || ^14.3.6
+typoscript: false
+vendor: konradmichalik

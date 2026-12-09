@@ -1,0 +1,10 @@
+"pages"
+,"uid","pid","title","doktype","hidden","sys_language_uid","l10n_parent","deleted"
+,1,0,"Root",1,0,0,0,0
+,2,1,"Solar",1,1,0,0,0
+,3,1,"Sonnenpark",1,1,1,2,0
+,4,1,"Solcelle",1,1,2,2,0
+"sys_history"
+,"uid","tablename","recuid","userid","actiontype"
+,1,"pages",2,1,2
+,2,"pages",3,1,2

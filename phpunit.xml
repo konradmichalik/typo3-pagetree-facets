@@ -1,31 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.0/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
+         displayDetailsOnSkippedTests="true"
          bootstrap="vendor/autoload.php"
-         cacheDirectory=".Build/phpunit"
+         cacheDirectory=".Build/.phpunit.cache"
          colors="true"
+         failOnRisky="true"
          failOnWarning="true"
-         failOnRisky="true">
-	<testsuites>
-		<testsuite name="Unit">
-			<directory>Tests/Unit</directory>
-		</testsuite>
-	</testsuites>
-	<!-- ttt (TYPO3 Testing Terrarium): applies #[WithTca] and friends around each
-	     test and restores the globals afterwards, whether the test passes or errors.
-	     Unit config only - the functional suite runs on typo3/testing-framework,
-	     which bootstraps its own TCA. -->
-	<extensions>
-		<bootstrap class="KonradMichalik\Ttt\TttExtension"/>
-	</extensions>
-	<coverage>
-		<report>
-			<php outputFile=".Build/coverage/raw/unit.cov"/>
-		</report>
-	</coverage>
-	<source>
-		<include>
-			<directory>Classes</directory>
-		</include>
-	</source>
+>
+    <php>
+        <env name="COLUMNS" value="300" />
+    </php>
+    <extensions>
+        <bootstrap class="KonradMichalik\Ttt\TttExtension"/>
+    </extensions>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>Tests/Unit</directory>
+        </testsuite>
+    </testsuites>
+    <coverage>
+        <report>
+            <clover outputFile=".Build/coverage/clover.xml"/>
+            <html outputDirectory=".Build/coverage/html"/>
+            <text outputFile="php://stdout" showOnlySummary="true"/>
+        </report>
+    </coverage>
+    <logging>
+        <junit outputFile=".Build/coverage/junit.xml"/>
+    </logging>
+    <source>
+        <include>
+            <directory>Classes</directory>
+        </include>
+    </source>
 </phpunit>

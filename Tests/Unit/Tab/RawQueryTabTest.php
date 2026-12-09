@@ -17,6 +17,7 @@ use KonradMichalik\PagetreeFacets\Api\FilterContext;
 use KonradMichalik\PagetreeFacets\Service\ContentQueryHelper;
 use KonradMichalik\PagetreeFacets\Tab\RawQueryTab;
 use KonradMichalik\PagetreeFacets\Token\Token;
+use KonradMichalik\Ttt\Attribute\WithTca;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,20 +30,6 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
  */
 final class RawQueryTabTest extends TestCase
 {
-    /** @var array<string, mixed>|null */
-    private ?array $originalTca = null;
-
-    protected function setUp(): void
-    {
-        $this->originalTca = $GLOBALS['TCA'] ?? null;
-        $GLOBALS['TCA'] = [];
-    }
-
-    protected function tearDown(): void
-    {
-        $GLOBALS['TCA'] = $this->originalTca;
-    }
-
     #[Test]
     public function returnsNoUidsForMalformedExpression(): void
     {
@@ -62,9 +49,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function returnsNoUidsWhenUserLacksTableSelectPermission(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $tab = new RawQueryTab($this->queryHelperThatMustNotBeCalled());
 
         $uids = $tab->resolvePageUids(
@@ -76,9 +63,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function returnsNoUidsWhenAllFieldsAreUnknownToTca(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $tab = new RawQueryTab($this->queryHelperThatMustNotBeCalled());
 
         $uids = $tab->resolvePageUids(
@@ -90,9 +77,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function delegatesKnownFieldConditionToQueryHelper(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $context = $this->context();
         $queryHelper = $this->createMock(ContentQueryHelper::class);
         $queryHelper->expects(self::once())
@@ -107,9 +94,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function dropsUnknownFieldsButKeepsKnownOnes(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $context = $this->context();
         $queryHelper = $this->createMock(ContentQueryHelper::class);
         $queryHelper->expects(self::once())
@@ -127,9 +114,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function uidIsAcceptedAlthoughItHasNoTcaColumnsEntry(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $context = $this->context();
         $queryHelper = $this->createMock(ContentQueryHelper::class);
         $queryHelper->expects(self::once())
@@ -144,11 +131,11 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function schemaFieldsDoNotWhitelistArbitraryNonTcaFields(): void
     {
         // "uid" is an explicit exception, not the start of a general
         // "any column of the table" rule - pid must still be dropped.
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $tab = new RawQueryTab($this->queryHelperThatMustNotBeCalled());
 
         $uids = $tab->resolvePageUids(new Token('raw', ['tt_content|pid=3'], 'raw:tt_content|pid=3'), $this->context());
@@ -157,9 +144,9 @@ final class RawQueryTabTest extends TestCase
     }
 
     #[Test]
+    #[WithTca('tt_content', ['columns' => ['CType' => []]])]
     public function bareTableWithoutConditionsDelegatesEmptyConditions(): void
     {
-        $GLOBALS['TCA']['tt_content'] = ['columns' => ['CType' => []]];
         $context = $this->context();
         $queryHelper = $this->createMock(ContentQueryHelper::class);
         $queryHelper->expects(self::once())

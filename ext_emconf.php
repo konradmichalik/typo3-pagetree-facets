@@ -16,10 +16,10 @@ $EM_CONF[$_EXTKEY] = [
     'author' => 'Konrad Michalik',
     'author_email' => 'hej@konradmichalik.dev',
     'state' => 'stable',
-    'version' => '1.0.1',
+    'version' => '1.0.2',
     'constraints' => [
         'depends' => [
-            'php' => '8.2.0-8.5.99',
+            'php' => '8.2.0-8.6.99',
             'typo3' => '13.4.0-14.99.99',
         ],
         'conflicts' => [],

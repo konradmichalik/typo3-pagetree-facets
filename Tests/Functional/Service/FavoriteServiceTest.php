@@ -91,16 +91,16 @@ final class FavoriteServiceTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function removesFavoriteByIndexAndReindexes(): void
+    public function removesTheFavoriteWithThatPhraseWhereverItSits(): void
     {
         $this->subject->addFavorite($this->backendUser, 'First', 'is:empty');
         $this->subject->addFavorite($this->backendUser, 'Second', 'is:hidden');
+        $this->subject->addFavorite($this->backendUser, 'Third', 'doktype:1');
 
-        $this->subject->removeFavorite($this->backendUser, 0);
+        $this->subject->removeFavorite($this->backendUser, 'is:hidden');
 
         $favorites = $this->subject->getFavorites($this->backendUser);
-        self::assertCount(1, $favorites);
-        self::assertSame('Second', $favorites[0]['label']);
+        self::assertSame(['is:empty', 'doktype:1'], array_column($favorites, 'tokenString'));
     }
 
     #[Test]
@@ -114,10 +114,25 @@ final class FavoriteServiceTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function outOfRangeRemovalIsIgnored(): void
+    public function aListThatChangedInAnotherTabDoesNotMakeTheRemovalHitAnotherFavorite(): void
+    {
+        $this->subject->addFavorite($this->backendUser, 'First', 'is:empty');
+        $this->subject->addFavorite($this->backendUser, 'Second', 'is:hidden');
+        $this->subject->addFavorite($this->backendUser, 'Third', 'doktype:1');
+        // Another tab removes the first favorite, and this tab, still showing the
+        // old list, removes the third one.
+        $this->subject->removeFavorite($this->backendUser, 'is:empty');
+
+        $this->subject->removeFavorite($this->backendUser, 'doktype:1');
+
+        self::assertSame(['is:hidden'], array_column($this->subject->getFavorites($this->backendUser), 'tokenString'));
+    }
+
+    #[Test]
+    public function removingAPhraseThatIsNotSavedChangesNothing(): void
     {
         $this->subject->addFavorite($this->backendUser, 'Only', 'is:empty');
-        $this->subject->removeFavorite($this->backendUser, 5);
+        $this->subject->removeFavorite($this->backendUser, 'is:hidden');
 
         self::assertCount(1, $this->subject->getFavorites($this->backendUser));
     }

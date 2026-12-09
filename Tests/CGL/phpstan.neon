@@ -1,39 +1,54 @@
 includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
+	- %rootDir%/../../phpstan/phpstan-phpunit/extension.neon
+	- %rootDir%/../../phpstan/phpstan-phpunit/rules.neon
+	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
+	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	# ttt comes from the root project, its rule flags direct changes of global state in tests
+	- ../../vendor/konradmichalik/ttt/extension.neon
 	- phpstan-baseline.neon
 
 parameters:
 	level: 8
 
-	# Typed class constants are PHP 8.3+ syntax; the preset's 100% constant
-	# type-coverage requirement would otherwise force a floor of 8.3, one major
-	# above what TYPO3 v13/v14 themselves require.
-	type_coverage:
-		constant: 0
-
-	typo3:
-		requestGetAttributeMapping:
-			# Set by typo3/cms-backend/backend-routing for every backend request
-			# that matched a route; PageTreeFilterMiddleware reads it to tell the
-			# page tree's filter endpoint from the rest of the backend stack.
-			route: TYPO3\CMS\Backend\Routing\Route|null
-
-	type_perfect:
-		# PSR-7 request handlers must accept the ServerRequestInterface, not a
-		# concrete request class - narrowing framework entry-point parameters
-		# would break the contract, so disable that one type-perfect check.
-		narrow_param: false
-
 	scanDirectories:
 		- ../../vendor
+	# The dead code detector finds route targets, TCA callbacks and TypoScript through Configuration.
 	paths:
 		- ../../Classes
 		- ../../Configuration
+		- ../../ext_localconf.php
 		- ../../Tests/Unit
 		- ../../Tests/Functional
-	# ext_emconf.php/ext_localconf.php rely on TYPO3-injected globals
-	# ($EM_CONF, $_EXTKEY) - never statically analysable, same as the main
-	# extension's own root-level versions (outside these paths already).
+
 	excludePaths:
+		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
+		# Relies on TYPO3-injected globals ($_EXTKEY), never statically analysable.
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_localconf.php
+
+	# Members used only by tests count as dead code.
+	shipmonkDeadCode:
+		usageExcluders:
+			tests:
+				enabled: true
+				devPaths:
+					- %currentWorkingDirectory%/../../Tests
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
+
+	type_perfect:
+		# PSR-7 request handlers must accept the ServerRequestInterface, not a
+		# concrete request class, so narrowing these parameters would break the contract.
+		narrow_param: false
+
+	ignoreErrors:
+		# These tests need a BE_USER stub with TSconfig, isAdmin() or session data, or a
+		# LANG stub with sL(), which #[WithBackendUser] and #[WithGlobal] cannot express.
+		-
+			identifier: ttt.directGlobalState
+			paths:
+				- ../../Tests/Unit/Compatibility/V13/PageTreeFilterMiddlewareTest.php
+				- ../../Tests/Unit/EventListener/BackendAssetsListenerTest.php
+				- ../../Tests/Unit/EventListener/PageTreeFilterListenerTest.php
+				- ../../Tests/Unit/EventListener/SearchResultLabelListenerTest.php

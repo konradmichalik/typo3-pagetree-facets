@@ -5,12 +5,12 @@
 # TYPO3 extension `typo3_pagetree_facets`
 
 [![Latest Stable Version](https://typo3-badges.dev/badge/typo3_pagetree_facets/version/shields.svg)](https://extensions.typo3.org/extension/typo3_pagetree_facets)
-![TYPO3](https://img.shields.io/badge/TYPO3-13.4%20%7C%2014.3-orange.svg)
-![PHP](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-blue.svg)
-[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-pagetree-facets/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-pagetree-facets/actions/workflows/cgl.yml)
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/typo3_pagetree_facets/typo3/shields.svg)](https://extensions.typo3.org/extension/typo3_pagetree_facets)
+[![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/konradmichalik/typo3-pagetree-facets/php?logo=php)](https://packagist.org/packages/konradmichalik/typo3-pagetree-facets)
 [![Coverage](https://coveralls.io/repos/github/konradmichalik/typo3-pagetree-facets/badge.svg?branch=main)](https://coveralls.io/github/konradmichalik/typo3-pagetree-facets)
+[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-pagetree-facets/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-pagetree-facets/actions/workflows/cgl.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-pagetree-facets/tests.yml?label=tests&logo=github)](https://github.com/konradmichalik/typo3-pagetree-facets/actions/workflows/tests.yml)
-[![License](https://img.shields.io/github/license/konradmichalik/typo3-pagetree-facets)](LICENSE.md)
+[![License](https://poser.pugx.org/konradmichalik/typo3-pagetree-facets/license)](LICENSE.md)
 
 </div>
 
@@ -28,11 +28,10 @@ a public facet API.
 
 </div>
 
-> [!NOTE]
-> Ever scrolled an entire page tree looking for the one page with that content
-> element on it? Or the handful of empty pages nobody ever cleaned up? The core
-> search only matches page titles and UIDs, so it can't answer either question.
-> This extension can, right in the same tree you already know.
+Ever scrolled an entire page tree looking for the one page with that content
+element on it? Or the handful of empty pages nobody ever cleaned up? The core
+search only matches page titles and UIDs, so it can't answer either question.
+This extension can, right in the same tree you already know.
 
 ## ✨ Features
 
@@ -48,21 +47,20 @@ a public facet API.
 
 ### Requirements
 
-* TYPO3 ^13.4 || ^14.3
-* PHP 8.2 - 8.5
+* TYPO3 13.4 LTS or 14.3.6+
+* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 
 [![Packagist](https://img.shields.io/packagist/v/konradmichalik/typo3-pagetree-facets?label=version&logo=packagist)](https://packagist.org/packages/konradmichalik/typo3-pagetree-facets)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/konradmichalik/typo3-pagetree-facets?color=brightgreen)](https://packagist.org/packages/konradmichalik/typo3-pagetree-facets)
 
-``` bash
+```bash
 composer require konradmichalik/typo3-pagetree-facets
 ```
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/typo3_pagetree_facets/version/shields.svg)](https://extensions.typo3.org/extension/typo3_pagetree_facets)
 [![TER downloads](https://typo3-badges.dev/badge/typo3_pagetree_facets/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_pagetree_facets)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_pagetree_facets).
@@ -77,7 +75,7 @@ per-facet count of matching pages, and narrows the tree live as you go.
 ![How the filter modal works](.github/assets/screencast.gif)
 
 Prefer typing? Every filter is also a compact token that lands directly in the
-tree's existing search field, e.g. `doktype:1 is:empty`. See [Usage](Documentation/USAGE.md)
+tree's existing search field, e.g. `doktype:1 is:empty`. See [Usage](docs/usage.md)
 for the full token syntax, the facet/token-key table, and how this differs from
 the global backend search.
 
@@ -85,18 +83,18 @@ the global backend search.
 
 | Topic | What's inside |
 |---|---|
-| [Usage](Documentation/USAGE.md) | Token syntax, the Token view toggle, every built-in facet's token keys, and scope tokens |
-| [Configuration](Documentation/CONFIGURATION.md) | Extension settings, the `raw:` power-user token, and per-user/group control via User TSconfig |
-| [Known Limitations](Documentation/LIMITATIONS.md) | Scopes as a post-filter, layout inheritance, page permissions, and freetext-with-token search behaviour |
-| [Extending](Documentation/EXTENDING.md) | The two extension points, the `example_tab` fixture, and the public API / stability promise |
-
-## 💎 Credits
-
-This project is inspired by the great [pagetreefilter](https://github.com/christophlehmann/pagetreefilter) extension.
+| [Usage](docs/usage.md) | Token syntax, the Token view toggle, every built-in facet's token keys, and scope tokens |
+| [Configuration](docs/configuration.md) | Extension settings, the `raw:` power-user token, and per-user/group control via User TSconfig |
+| [Known Limitations](docs/limitations.md) | Scopes as a post-filter, layout inheritance, page permissions, and freetext-with-token search behaviour |
+| [Extending](docs/extending.md) | The two extension points, the `example_tab` fixture, and the public API / stability promise |
 
 ## 🧑‍💻 Contributing
 
 Please have a look at [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## 💎 Credits
+
+This project is inspired by the great [pagetreefilter](https://github.com/christophlehmann/pagetreefilter) extension.
 
 ## ⭐ License
 

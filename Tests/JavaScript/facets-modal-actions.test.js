@@ -151,7 +151,7 @@ describe('removing a favorite', () => {
     modal.querySelector('.pagetree-facets__favorite-remove').click();
 
     await expect.poll(() => favoritesItem(modal).hidden).toBe(true);
-    expect(requests().at(-1)).toEqual({ url: urls.favoriteRemove, body: { index: 0 } });
+    expect(requests().at(-1)).toEqual({ url: urls.favoriteRemove, body: { tokenString: saved[0].tokenString } });
   });
 
   it('falls back to a usable filter tab when the open panel disappears', async () => {

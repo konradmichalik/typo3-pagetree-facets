@@ -1,5 +1,7 @@
 # Extending
 
+Back to [documentation overview](README.md).
+
 There are two extension points, and the smaller one is usually the one you want:
 
 - **A single option in an existing facet**: one more value under a token key that
@@ -66,6 +68,9 @@ Public (implement/consume freely, changes get a note in the release):
   ```
   See `FacetInterface::getModalConfiguration()`'s own docblock for the full shape,
   including `currentUser`, `pinned` and `searchable` (all `user-picker`-only).
+  The modal asks for it once when it opens and again when the site scope changes.
+  Typing in the token view only calls `hydrate()`, so the shape must not depend on
+  the phrase.
   A `radio-presets` field always gets a neutral first option, labelled "Any time", with an empty value. It clears the field and is never a criterion.
 - `getIdentifier()` (facets) and `getTokenKey()`+`getValue()` (options) as
   administrator-facing identifiers, used in `disabledFacets`/`disableFacets`,

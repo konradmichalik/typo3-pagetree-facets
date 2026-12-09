@@ -1,0 +1,20 @@
+includes:
+	- phpstan.neon
+
+parameters:
+	ignoreErrors:
+		# BeforePageTreeIsFilteredEvent and the fourth Label argument exist from
+		# TYPO3 14 on. On 13.4 the same job is done by Compatibility/V13.
+		-
+			identifier: class.notFound
+			paths:
+				- ../../Classes/EventListener/PageTreeFilterListener.php
+				- ../Functional/EventListener/PageTreeFilterListenerOrderTest.php
+				- ../Functional/EventListener/PageTreeFilterListenerTest.php
+				- ../Unit/EventListener/PageTreeFilterListenerTest.php
+		-
+			identifier: arguments.count
+			path: ../../Classes/EventListener/SearchResultLabelListener.php
+		-
+			identifier: property.notFound
+			path: ../Unit/EventListener/SearchResultLabelListenerTest.php
