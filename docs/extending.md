@@ -1,84 +1,59 @@
 # Extending
 
-Back to [documentation overview](README.md).
+Add a criterion the built-in facets do not cover: a single option in an existing facet, or a whole facet of your own.
 
-There are two extension points, and the smaller one is usually the one you want:
+## Extension points
 
-- **A single option in an existing facet**: one more value under a token key that
-  already exists, e.g. another checkbox in Page state's `is:` group:
-  `FilterOptionInterface` + `RegisterFilterOptionsEvent`.
-- **A whole facet**: own token keys, own modal UI:
-  `FacetInterface` + `RegisterFacetsEvent`.
+The smaller one is usually the one you want. The built-ins use the same two paths; there is no private shortcut.
 
-The built-ins use the exact same two paths; there is no private shortcut.
+| You want | Implement | Register with |
+| --- | --- | --- |
+| One more value under an existing token key, such as another checkbox in Page state's `is:` group | `FilterOptionInterface` | `RegisterFilterOptionsEvent` |
+| A whole facet with its own token keys and modal UI | `FacetInterface` | `RegisterFacetsEvent` |
 
-**→ [`example_tab`](../Tests/Functional/Fixtures/Extensions/example_tab/README.md)**
-is a minimal extension in this repository that exercises both, commented method by
-method. Its README walks through the interfaces, the priority semantics and what
-counts as public API.
+[`example_tab`](../Tests/Functional/Fixtures/Extensions/example_tab/README.md) is a minimal extension in this repository that exercises both, commented method by method. Its README walks through the interfaces, the priority semantics and what counts as public API.
 
-## A pattern worth reusing: relation-based facets via `sys_refindex`
+## Relation-based facets via `sys_refindex`
 
-The built-in `form:` facet (`Classes/Tab/FormTab.php`) answers "which pages embed
-form X" without ever parsing FlexForm XML: it queries TYPO3 core's own
-`sys_refindex`, which core already keeps up to date for every relation on save,
-then re-verifies the candidate `tt_content` rows through the normal
-`DeletedRestriction`/`WorkspaceRestriction`-guarded query path before turning them
-into page UIDs. That mechanism is table-agnostic — it works the same way for a
-plain FlexForm foreign-key field (a `select`/`group` TCA field pointing at another
-table, e.g. a "which record is referenced by this plugin" relation such as
-Powermail's form selector), where `sys_refindex` records a single, uniform
-`ref_table`/`ref_uid` row with none of `form:`'s extra shapes (`form:` also has to
-distinguish an `EXT:` path, a FAL storage path and a bare database UID, since
-that's how TYPO3 core represents "which form" three different ways — a normal
-foreign-key relation has only the one shape). A facet built this way still wants
-its own `FacetInterface` implementation (the modal UI and labeling are
-per-record-type), but the underlying resolve-via-`sys_refindex` query logic is a
-candidate to extract into a shared `ContentQueryHelper` method once a second
-facet actually needs it — not done for `form:` alone, per this repository's
-extract-after-three-repetitions convention.
+The built-in `form:` facet (`Classes/Tab/FormTab.php`) answers "which pages embed form X" without parsing FlexForm XML. It queries TYPO3 core's `sys_refindex`, which core keeps up to date for every relation on save. It then re-verifies the candidate `tt_content` rows through the normal `DeletedRestriction` and `WorkspaceRestriction` guarded query path before turning them into page UIDs.
 
-## Public API & stability
+The mechanism is table-agnostic. It works the same way for a plain FlexForm foreign-key field (a `select` or `group` TCA field pointing at another table, such as Powermail's form selector), where `sys_refindex` records a single `ref_table`/`ref_uid` row. `form:` has extra shapes only because TYPO3 core represents "which form" three ways: an `EXT:` path, a FAL storage path and a bare database UID.
 
-This is a `0.x` release: **the public API surface below may still break between
-minor versions.** Pin an exact version (`konradmichalik/typo3-pagetree-facets:0.1.0`,
-not `^0.1`) if that matters to you; a `1.0.0` tag, once cut, is what switches this to
-semver-strict breaking-changes-only-on-major.
+A facet built this way still needs its own `FacetInterface` implementation, since the modal UI and labelling are per record type. The query logic is a candidate for a shared `ContentQueryHelper` method once a second facet needs it, following the repository's extract-after-three-repetitions convention.
 
-Public (implement/consume freely, changes get a note in the release):
+## Public API and stability
 
-- `FacetInterface`, `RegisterFacetsEvent`: a whole facet, own token keys, own modal UI
-- `FilterOptionInterface`, `RegisterFilterOptionsEvent`: a single value inside an
-  existing vocabulary facet's token key
-- `FilterContext`, `Token`: the value objects passed across both extension points
-- The modal field-descriptor shape returned by `getModalConfiguration()`:
-  ```php
-  [
-      'fields' => [
-          [
-              'type' => 'checkbox-group', // | 'select' | 'radio-presets' | 'text' | 'user-picker'
-              'name' => 'is',             // maps into serialize()/hydrate() state
-              'label' => 'Page state',
-              'options' => [              // for choice types
-                  ['value' => 'hidden', 'label' => 'Hidden', 'icon' => 'actions-eye-disabled', 'description' => null],
-              ],
-          ],
-      ],
-  ]
-  ```
-  See `FacetInterface::getModalConfiguration()`'s own docblock for the full shape,
-  including `currentUser`, `pinned` and `searchable` (all `user-picker`-only).
-  The modal asks for it once when it opens and again when the site scope changes.
-  Typing in the token view only calls `hydrate()`, so the shape must not depend on
-  the phrase.
-  A `radio-presets` field always gets a neutral first option, labelled "Any time", with an empty value. It clears the field and is never a criterion.
-- `getIdentifier()` (facets) and `getTokenKey()`+`getValue()` (options) as
-  administrator-facing identifiers, used in `disabledFacets`/`disableFacets`,
-  `disabledOptions`/`disableOptions` and favorites
-- The token grammar itself (`key:value`, comma-separated OR-alternatives, freetext)
+Since 1.0.0 the public API below follows semantic versioning: breaking changes only in a major release, and changes get a note in the release.
 
-Explicitly **not** public: subject to change without notice, do not depend on internals:
+| Public | Purpose |
+| --- | --- |
+| `FacetInterface`, `RegisterFacetsEvent` | A whole facet, own token keys, own modal UI |
+| `FilterOptionInterface`, `RegisterFilterOptionsEvent` | A single value inside an existing vocabulary facet's token key |
+| `FilterContext`, `Token` | The value objects passed across both extension points |
+| The field-descriptor shape returned by `getModalConfiguration()` | The modal UI of a facet, see below |
+| `getIdentifier()` (facets), `getTokenKey()` and `getValue()` (options) | Administrator-facing identifiers, used in `disabledFacets`, `disableFacets`, `disabledOptions`, `disableOptions` and favorites |
+| The token grammar | `key:value`, comma-separated OR alternatives, freetext |
 
-- `Classes/Service/*`, `Classes/Tab/*`, `Classes/Option/*`, `Classes/EventListener/*`,
-  `Classes/Compatibility/*`
-- The JavaScript modules under `Resources/Public/JavaScript/`
+Not public, subject to change without notice: `Classes/Service/*`, `Classes/Tab/*`, `Classes/Option/*`, `Classes/EventListener/*`, `Classes/Compatibility/*` and the JavaScript modules under `Resources/Public/JavaScript/`.
+
+### Modal field descriptors
+
+```php
+[
+    'fields' => [
+        [
+            'type' => 'checkbox-group', // | 'select' | 'radio-presets' | 'text' | 'user-picker'
+            'name' => 'is',             // maps into serialize()/hydrate() state
+            'label' => 'Page state',
+            'options' => [              // for choice types
+                ['value' => 'hidden', 'label' => 'Hidden', 'icon' => 'actions-eye-disabled', 'description' => null],
+            ],
+        ],
+    ],
+]
+```
+
+`FacetInterface::getModalConfiguration()`'s docblock has the full shape, including `currentUser`, `pinned` and `searchable` (all `user-picker` only).
+
+- The modal asks for the configuration once when it opens and again when the site scope changes. Typing in the token view only calls `hydrate()`, so the shape must not depend on the phrase.
+- A `radio-presets` field always gets a neutral first option, labelled "Any time", with an empty value. It clears the field and is never a criterion.

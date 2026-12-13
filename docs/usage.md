@@ -1,66 +1,44 @@
 # Usage
 
-Back to [documentation overview](README.md).
+Narrow the page tree to the pages that match your criteria, then share or save the filter.
 
-## Text view
+## Filter the tree in the modal
 
-Prefer typing? The **Text** button (top bar of the filter modal) swaps the
-freetext field for the full filter phrase, kept in two-way sync with the form:
-edit either side and the other follows. While it is on, the row under the field
-shows a short syntax reference instead of the criteria chips. Note that editing the form re-serialises
-the phrase, so tokens the form cannot represent survive only while you stay in
-the field.
+1. Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>, or click the filter button next to the tree's search field.
+1. Pick criteria in the facets on the left. Each selection appears as a removable chip, and the footer shows how many pages it would match.
+1. Click **Apply**.
 
-## Token syntax
+The tree shows only the matching pages and the rootline leading to them. The filter button shows how many criteria are active. Every facet and its token keys: [Reference](reference.md).
 
-Under the hood, every filter is a compact token that lands in the tree's
-existing search field, so you can also skip the modal and type directly:
+## Filter by typing tokens
 
-```
-doktype:1 is:empty                # standard pages without content
-table:tx_news_domain_model_news   # pages containing news records
-ce:uploads updated:<30d           # pages with an uploads CE, touched last 30 days
-seo:missing-description           # indexable pages without meta description
-```
+1. Type tokens into the page tree's search field:
 
-Whitespace means AND, a comma means OR within one criterion (`doktype:1,4`).
-Freetext without a `key:` prefix behaves like the core title/UID search, and
-unknown tokens are ignored.
+    ```text
+    doktype:1 is:empty
+    ```
 
-## Facets and token keys
+The tree narrows the same way as with the modal. In the modal, the **Text** button swaps the freetext field for the whole phrase, kept in two-way sync with the form; while it is on, the row under the field shows a short syntax reference instead of the criteria chips. Editing the form re-serialises the phrase, so tokens the form cannot represent survive only while you stay in the field. Syntax: [Token syntax](reference.md#token-syntax).
 
-Every built-in facet and the token keys it owns:
+## Share a filter
 
-| Facet | Token keys | Filters by |
-|---|---|---|
-| Content elements | `ce:` | the CType of content elements on the page |
-| Records | `table:` `record:` `text:` | any other record referencing the page |
-| Activity | `updated:` `created:` `by:` `createdby:` | when the page changed and who touched it |
-| Page type | `doktype:` | the page's doktype |
-| Layouts | `layout:` `pagelayout:` | the backend/frontend layout assigned to the page |
-| Page state | `is:` | flags such as hidden, empty or editlocked |
-| Translations | `untranslated:` `translated:` | translation completeness |
-| Forms (requires EXT:form) | `form:` | which TYPO3 Form Framework form is embedded on the page |
-| SEO (requires EXT:seo) | `seo:` | SEO metadata issues, e.g. a missing description |
-| Raw query (opt-in, see [Configuration](configuration.md)) | `raw:` | arbitrary `field=value` conditions on any TCA table |
+1. Open the modal with at least one criterion picked.
+1. Click **Copy link** in the modal header.
+1. Send the link.
 
-`site:<identifier>` and `under:<uid>` are not facets: they are special scope
-tokens that restrict any of the above to one site or subtree.
+The link opens the same backend view with the filter applied. It carries the phrase as currently configured in the modal, even if not applied yet. The phrase is resolved for the person who opens it: tables they may not read and facets disabled for them are skipped.
 
-Need a criterion that isn't listed? Third parties can register their own facet,
-or add a value to an existing one; see [Extending](extending.md).
+## Save a filter as a favorite
 
-> [!IMPORTANT]
-> Every criterion resolves to **pages**, whatever it matches on. `ce:uploads` or
-> `table:tx_news_domain_model_news` do not list content elements or news records;
-> they narrow the tree to the pages those records live on. The result of a filter
-> is always a set of pages.
+1. Open the modal with the criteria you want to keep.
+1. Click **Save current filter** (star icon), enter a name and press <kbd>Enter</kbd>.
+1. To use it later, open the **Favorites** tab at the top of the modal navigation, click the favorite and then **Apply**.
 
-## Not the global search
+Favorites are personal and stored in your backend user settings. An empty name falls back to the phrase; saving a phrase that already exists renames that favorite. You can keep 50 favorites; past that, the oldest is dropped. The × button removes a favorite without confirmation.
 
-> [!NOTE]
-> This is not the global backend search (the toolbar magnifier / <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>).
-> That one finds individual records, pages and modules and jumps you to them; this
-> extension narrows the **page tree** to the pages matching structured criteria.
-> Two different jobs: use the toolbar search to locate one thing, this to reshape
-> the tree.
+## Keep the filter across a reload
+
+1. Ask an administrator to enable [`persistFilter`](configuration.md#persistfilter).
+1. Filter the tree as usual.
+
+The filter survives a reload or module switch until you log out or clear the search field. A shared link takes precedence over the stored filter.
