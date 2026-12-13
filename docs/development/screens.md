@@ -2,7 +2,7 @@
 
 # Screen designs
 
-The reference designs for the filter modal. They live on a design canvas: https://claude.ai/artifact/D5CAJaRRpGEAMhJgwYciwx. The canvas is private to its owner until it is shared from its Share menu.
+The reference designs for the filter modal. They live on a design canvas: <https://claude.ai/artifact/D5CAJaRRpGEAMhJgwYciwx>. The canvas is private to its owner until it is shared from its Share menu.
 
 The boards **A** to **H** are a design exploration, not the target. Only part of them was built: [design-rules.md](design-rules.md) describes what the modal actually does, and where a board and the rules disagree, the rules win. The row **Ist-Zustand** records the audit of TYPO3 14.3 that led to these rules, the board **Werkzeugzeile entschlackt** compares two toolbar variants, of which variant 2 was chosen and is drawn into A to H.
 

@@ -4,7 +4,7 @@ What the filter is for, where its limits are, and how TYPO3 v13 differs from v14
 
 ## Not the global search
 
-This is not the global backend search (the toolbar magnifier, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>). That one finds individual records, pages and modules and jumps to them. This extension narrows the **page tree** to the pages matching structured criteria: use the toolbar search to locate one thing, this to reshape the tree.
+This is not the global backend search (the toolbar magnifier, `Cmd`/`Ctrl`+`K`). That one finds individual records, pages and modules and jumps to them. This extension narrows the **page tree** to the pages matching structured criteria: use the toolbar search to locate one thing, this to reshape the tree.
 
 ## Known limitations
 
@@ -32,7 +32,7 @@ A page that leaves `backend_layout` empty and only inherits a parent's `backend_
 
 The layouts offered in the modal are collected from every site root (plus the global level) and deduplicated. Layouts defined only in the page TSconfig of a *subtree* below a site root do not appear as options, but the token still matches them if you type it.
 
-`pagelayout:` is the same facet's second criterion and matches the frontend layout field (`pages.layout`). Its `0` ("Default") is the column default and therefore offered as no checkbox, though `pagelayout:0` still resolves if typed.
+`pagelayout:`'s `0` ("Default") is the column default and therefore offered as no checkbox, though `pagelayout:0` still resolves if typed.
 
 ### Page permissions are enforced by the core
 
@@ -52,7 +52,9 @@ The extension supports v13 and v14 from one code base, but the two reach the pag
 
 `PageTreeRepository::fetchFilteredTree()` ORs the UID list with a `title`/`nav_title` `LIKE` and offers no way to drop it. On v14 the event lets the extension neutralise that term, making the filter an exact `uid IN (…)`.
 
-On v13 the extension keeps the `LIKE` from widening the result by appending a sentinel to the rewritten phrase: it contributes no UID but makes the pattern one no page title can contain. What remains is the cost. A broad criterion on a large installation produces a pattern as long as its own result list, which the database evaluates against every row the `uid IN (…)` branch did not already satisfy. Pair a broad criterion with a narrower one if it ever feels slow; v14 does not have this cost.
+On v13 the extension keeps the `LIKE` from widening the result by appending a sentinel to the rewritten phrase: it contributes no UID but makes the pattern one no page title can contain. What remains is the cost.
+
+A broad criterion on a large installation produces a pattern as long as its own result list, which the database evaluates against every row the `uid IN (…)` branch did not already satisfy. Pair a broad criterion with a narrower one if it ever feels slow; v14 does not have this cost.
 
 ### Unmarked pages get a trailing `"; "` in their tooltip
 

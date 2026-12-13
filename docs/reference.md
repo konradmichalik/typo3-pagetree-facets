@@ -1,6 +1,6 @@
 # Reference
 
-The token grammar and every token key of the built-in facets. Each H2 is a facet, named by the identifier that [`disabledFacets`](configuration.md#disabledfacets) takes.
+The token grammar and every token key of the built-in facets. Each facet section is named by the identifier that [`disabledFacets`](configuration.md#disabledfacets) takes.
 
 ## Token syntax
 
@@ -13,13 +13,13 @@ seo:missing-description           # indexable pages without meta description
 
 | Rule | Behaviour |
 | --- | --- |
-| `key:value` | Keys are case-insensitive (`DOKTYPE:1` works). Option values of `is:` and `seo:` are case-sensitive |
+| `key:value` | Keys are case-insensitive (`DOKTYPE:1` works). Values are case-sensitive (`by:me`, `updated:<30d`, `is:hidden`), except where the database collation decides, such as CTypes and layout keys |
 | Whitespace | AND between criteria |
-| Comma | OR within one criterion (`doktype:1,4`), except for `text:` and `raw:`, which keep the value as typed |
+| Comma | OR within one criterion (`doktype:1,4`). `text:` and `raw:` keep the value as typed; the `activity` keys, `record:`, `site:` and `under:` use only the first value |
 | `key:"two words"` | Double quotes for values with spaces |
 | Freetext | Words without `key:` match like the core title and UID search. Combined with a token, see [Freetext with a token](background.md#freetext-with-a-token-is-resolved-by-this-extension) |
-| Unknown key | Ignored, including keys of disabled facets |
-| Known key, invalid value | Matches nothing, so the whole result is empty (`doktype:abc`, `updated:30d`) |
+| Unknown key | Ignored when other criteria resolve, including keys of disabled facets. If nothing in the phrase resolves (only unknown, disabled or scope tokens), the phrase goes to the core title and UID search as plain text |
+| Known key, invalid value | Matches nothing, so the whole result is empty (`doktype:abc`, `updated:30d`). The same holds for a table the user may not read and for a disabled option |
 | Negation | Not supported |
 | Limit | At most 25 criteria per phrase, see [Known limitations](background.md#a-phrase-applies-at-most-25-criteria) |
 
@@ -40,8 +40,8 @@ Any record stored on the page.
 | Key | Values | Example |
 | --- | --- | --- |
 | `table:` | TCA table names. A page matches when it holds a record of that table. Tables without `tables_select` permission are skipped | `table:tx_news_domain_model_news` |
-| `record:` | `<table>:<uid>`, the page that holds this record | `record:tt_content:123` |
-| `text:` | Text searched in the string fields of `tt_content` only, at most 10,000 rows | `text:"opening hours"` |
+| `record:` | `<table>:<uid>`, the page that holds this record. Only the first value is used | `record:tt_content:123` |
+| `text:` | Text searched in the searchable text fields of `tt_content` only, at most 10,000 pages | `text:"opening hours"` |
 
 ## `activity`
 
@@ -53,6 +53,9 @@ When the page changed and who touched it. Only the first value of a comma list i
 | `created:` | Same syntax, the page's creation date | `created:>1y` |
 | `by:` | A backend user uid or `me`: pages that user edited (history of the page record, not of its content) | `by:me` |
 | `createdby:` | Same values: pages that user created | `createdby:3` |
+
+> [!NOTE]
+> The "Edited by" and "Created by" picker searches backend user names only for users with `be_users` among their allowed tables (*Tables (listing)*, `tables_select`), which admins always have. `be_users` is an admin-only table in TYPO3 core, so editors usually get just the "Me" entry and no search; a group that carries the grant lets its editors list all account names. Filtering by a known uid, such as `by:3`, works without it.
 
 ## `doktype`
 
@@ -91,6 +94,8 @@ is:hidden,timed
 | `untranslated:` | `sys_language_uid` values, not ISO codes. A comma list matches pages missing in any of them | `untranslated:1,2` |
 | `translated:` | Same values, pages translated into them | `translated:1` |
 
+Link, shortcut, mount point, menu separator, folder and recycler pages are never matched.
+
 ## `form`
 
 Requires EXT:form.
@@ -109,6 +114,8 @@ Requires EXT:seo.
 | | `nofollow` | set to `nofollow` |
 | | `missing-description` | indexable but without a meta description |
 
+Link, shortcut, mount point, menu separator, folder and recycler pages are never matched.
+
 ## `raw`
 
 Off by default, see [`enableRawQueryTab`](configuration.md#enablerawquerytab).
@@ -119,11 +126,16 @@ raw:tt_content|header=*News*
 raw:tt_content|uid=201
 ```
 
-`raw:<table>|<field>=<value>|...` ANDs its conditions. A leading or trailing `*` makes a `LIKE` match. Field names are checked against the table's TCA `columns` plus `uid`; unknown fields are dropped rather than matched. The user needs `tables_select` on the table.
+| Rule | Behaviour |
+| --- | --- |
+| Syntax | `raw:<table>\|<field>=<value>\|...`, conditions are ANDed |
+| `*` | A leading or trailing `*` makes a `LIKE` match, otherwise the match is exact |
+| Fields | Checked against the table's TCA `columns` plus `uid`. Unknown fields are dropped, which widens the match; if no field is known, the criterion matches nothing |
+| Permission | The user needs `tables_select` on the table |
 
 ## Scope tokens
 
-`site:` and `under:` are not facets: they restrict any criterion to one site or subtree, cannot be disabled and do not count towards the 25 criteria.
+`site:` and `under:` are not facets: they restrict any criterion to one site or subtree, cannot be disabled and do not count towards the [criteria limit](#token-syntax). Only the first value is used.
 
 | Key | Values | Example |
 | --- | --- | --- |

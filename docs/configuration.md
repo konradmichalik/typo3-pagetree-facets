@@ -48,7 +48,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_pagetree_facets']['disabledOpti
 
 ## `persistFilter`
 
-Remember each backend user's current page tree filter for their session, so it survives a reload or module switch. It is cleared on logout.
+Remember each backend user's current page tree filter for their session, so it survives a reload or module switch. It is cleared on logout, see [Keep the filter across a reload](usage.md#keep-the-filter-across-a-reload).
 
 ```php
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_pagetree_facets']['persistFilter'] = '1';
@@ -94,8 +94,7 @@ Disable individual facets for a backend user or group. Merged with [`disabledFac
 tx_typo3pagetreefacets.disableFacets = seo, translations
 ```
 
-> [!NOTE]
-> The Activity facet's "Edited by" and "Created by" picker searches backend user names only for users with `be_users` among their allowed tables (*Tables (listing)*, `tables_select`), which admins always have. `be_users` is an admin-only table in TYPO3 core, so editors usually get just the "Me" entry and no search; a group that carries the grant lets its editors list all account names. Filtering by a known uid, such as `by:3`, works without it, and `disableFacets = activity` hides the picker entirely.
+`disableFacets = activity` also hides the user picker, whose search depends on `be_users` permissions, see [`activity`](reference.md#activity).
 
 ## `tx_typo3pagetreefacets.disableOptions`
 

@@ -35,7 +35,7 @@ This extension can, right in the same tree you already know.
 
 ## ✨ Features
 
-- **Filterable page tree**: type [tokens](docs/usage.md#filter-by-typing-tokens) into the tree's search field, or open a [guided modal](docs/usage.md#filter-the-tree-in-the-modal) with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>
+- **Filterable page tree**: type [tokens](docs/usage.md#filter-by-typing-tokens) into the tree's search field, or open a [guided modal](docs/usage.md#filter-the-tree-in-the-modal) with `Ctrl`/`Cmd`+`Shift`+`L`
 - **Nine built-in [filter facets](docs/reference.md)** (SEO requires EXT:seo, Forms requires EXT:form): content elements, records, activity, page type, layouts, page state, translations, SEO and forms, plus `site:` / `under:` scope tokens
 - **[Sharable links](docs/usage.md#share-a-filter), [session persistence](docs/usage.md#keep-the-filter-across-a-reload) and [favorites](docs/usage.md#save-a-filter-as-a-favorite)**: hand a filter to a colleague, keep it across a reload, or save it under a name
 - **Live match count**: see how many pages a selection would match before applying, right in the filter modal (opt-out via [`livePreviewCount`](docs/configuration.md#livepreviewcount))
@@ -67,7 +67,7 @@ Download the zip file from [TYPO3 extension repository (TER)](https://extensions
 
 ## 🚀 Quick start
 
-Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>, or use the filter button next to the tree's search field, and pick criteria. Each selection appears as a removable chip, and the footer shows how many pages match before you apply.
+Press `Ctrl`/`Cmd`+`Shift`+`L`, or use the filter button next to the tree's search field, and pick criteria. Each selection appears as a removable chip, and the footer shows how many pages match before you apply.
 
 ![How the filter modal works](.github/assets/screencast.gif)
 
