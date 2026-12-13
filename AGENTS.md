@@ -5,8 +5,8 @@
 TYPO3 extension `pagetree_facets` (`konradmichalik/typo3-pagetree-facets`). It adds a filterable page tree: tokens like `doktype:1 is:empty` typed into the backend page tree search field (or entered through a modal, `Ctrl/Cmd+Shift+L`) narrow the tree to matching pages. It hooks into the core `BeforePageTreeIsFilteredEvent` and exposes an extensible `FacetInterface` API so third parties can add facets the same way the built-in ones are registered.
 
 - Supported PHP and TYPO3 versions: `require` in `composer.json`
-- Docs for users and integrators: `docs/` (`usage.md`, `configuration.md`, `extending.md`, `limitations.md`), indexed in `docs/README.md`
-- Contributor docs: `docs/design/` holds the binding UI design rules for the filter modal (`rules.md`) and the reference screens (`screens.md`). Any change to the modal follows `docs/design/rules.md`; a change that breaks a rule updates the rule in the same pull request
+- Docs for users and integrators: `docs/` (`usage.md`, `configuration.md`, `extending.md`, `background.md`), indexed in `docs/README.md`
+- Contributor docs: `docs/development/` holds the binding UI design rules for the filter modal (`design-rules.md`) and the reference screens (`screens.md`). Any change to the modal follows `docs/development/design-rules.md`; a change that breaks a rule updates the rule in the same pull request
 
 ## Structure
 
