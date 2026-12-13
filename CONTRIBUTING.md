@@ -124,10 +124,22 @@ ddev 14 typo3 cache:flush
 ddev all typo3 database:updateschema
 ```
 
+## Design rules
+
+Every change to the filter modal follows the binding design rules. A change that breaks one updates the rule in the same pull request.
+
+| Page | What's inside |
+| --- | --- |
+| [Design rules](docs/development/design-rules.md) | Principles, colour, typography, layout, accessibility, copy and the pull request checklist for the modal |
+| [Screen designs](docs/development/screens.md) | The reference boards behind the rules |
+
 ## Submit a pull request
 
-After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+1. Create a feature branch from `main`.
+1. Make your changes and ensure all linters and tests pass.
+1. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add a slug facet`, `fix: keep scope tokens in favorites`).
+1. **Open a pull request** and describe your changes. Ideally, it references an issue that explains the problem you are addressing.
 
-All mentioned code quality tools will run automatically on every pull request. For more details, see the relevant [workflows][1].
+When behaviour changes, update the affected [documentation](docs/README.md) in the same pull request.
 
-[1]: .github/workflows
+All mentioned code quality tools run automatically on every pull request, see the [workflows](.github/workflows).

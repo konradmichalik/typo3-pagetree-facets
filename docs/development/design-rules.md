@@ -1,3 +1,5 @@
+[Contributing](../../CONTRIBUTING.md) › Design rules
+
 # Design rules
 
 These rules describe the filter modal as it is built and are binding for every change to it. When a change needs to break one, change the rule here in the same pull request and say why.

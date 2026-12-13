@@ -1,3 +1,5 @@
+[Contributing](../../CONTRIBUTING.md) › Screen designs
+
 # Screen designs
 
 The reference designs for the filter modal. They live on a design canvas: https://claude.ai/artifact/D5CAJaRRpGEAMhJgwYciwx. The canvas is private to its owner until it is shared from its Share menu.

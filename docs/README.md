@@ -1,10 +1,11 @@
 # Documentation
 
-Documentation for the TYPO3 extension `typo3_pagetree_facets`.
+A filterable TYPO3 backend page tree: tokens and a modal narrow the tree to the pages that match. Start with [Usage](usage.md).
 
-| Topic | What's inside |
-|-------|---------------|
-| [Usage](usage.md) | Token syntax, the Token view toggle, every built-in facet's token keys, and scope tokens |
-| [Configuration](configuration.md) | Extension settings, the `raw:` power-user token, and per-user/group control via User TSconfig |
-| [Known Limitations](background.md) | Scopes as a post-filter, layout inheritance, page permissions, and freetext-with-token search behaviour |
-| [Extending](extending.md) | The two extension points, the `example_tab` fixture, and the public API / stability promise |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](usage.md) | Filter in the modal or by tokens, share a filter, save favorites, keep the filter across a reload |
+| [Configuration](configuration.md) | Extension settings and the User TSconfig keys per user or group |
+| [Reference](reference.md) | Token syntax and every token key of the built-in facets, scope tokens |
+| [Extending](extending.md) | The two extension points, the `example_tab` fixture, the public API |
+| [Background](background.md) | Not the global search, known limitations, TYPO3 v13 differences |
