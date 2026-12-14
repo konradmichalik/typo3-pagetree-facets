@@ -19,7 +19,7 @@ seo:missing-description           # indexable pages without meta description
 | `key:"two words"` | Double quotes for values with spaces |
 | Freetext | Words without `key:` match like the core title and UID search. Combined with a token, see [Freetext with a token](background.md#freetext-with-a-token-is-resolved-by-this-extension) |
 | Unknown key | Ignored when other criteria resolve, including keys of disabled facets. If nothing in the phrase resolves (only unknown, disabled or scope tokens), the phrase goes to the core title and UID search as plain text |
-| Known key, invalid value | Matches nothing, so the whole result is empty (`doktype:abc`, `updated:30d`). The same holds for a table the user may not read and for a disabled option |
+| Known key, invalid value | Matches nothing, so the whole result is empty (`doktype:abc`, `updated:30d`). The same holds for a table the user may not read and for a disabled option. Numeric keys cast their value to an integer, so a numeric prefix is accepted: `doktype:1abc` behaves like `doktype:1` |
 | Negation | Not supported |
 | Limit | At most 25 criteria per phrase, see [Known limitations](background.md#a-phrase-applies-at-most-25-criteria) |
 
