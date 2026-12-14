@@ -35,20 +35,20 @@ This extension can, right in the same tree you already know.
 
 ## ✨ Features
 
-- **Filterable page tree**: type tokens into the tree's search field, or open a guided modal with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>
-- **Nine built-in filter facets** (SEO requires EXT:seo, Forms requires EXT:form): content elements, records, activity, page type, layouts, page state, translations, SEO and forms, plus `site:` / `under:` scope tokens
-- **Sharable links, session persistence and favorites**: hand a filter to a colleague, keep it across a reload, or save it under a name
-- **Live match count**: see how many pages a selection would match before applying, right in the filter modal (opt-out via `livePreviewCount`)
-- **Extensible**: add a single option to an existing facet, or a whole facet of your own
-- **Per-user/group control**: disable facets installation-wide or via User TSconfig
-- **Raw query escape hatch** (`raw:`, opt-in): match arbitrary `field=value` conditions against any TCA table the user may already read
+- **Filterable page tree**: type [tokens](docs/usage.md#filter-by-typing-tokens) into the tree's search field, or open a [guided modal](docs/usage.md#filter-the-tree-in-the-modal) with `Ctrl`/`Cmd`+`Shift`+`L`
+- **Nine built-in [filter facets](docs/reference.md)** (SEO requires EXT:seo, Forms requires EXT:form): content elements, records, activity, page type, layouts, page state, translations, SEO and forms, plus `site:` / `under:` scope tokens
+- **[Sharable links](docs/usage.md#share-a-filter), [session persistence](docs/usage.md#keep-the-filter-across-a-reload) and [favorites](docs/usage.md#save-a-filter-as-a-favorite)**: hand a filter to a colleague, keep it across a reload, or save it under a name
+- **Live match count**: see how many pages a selection would match before applying, right in the filter modal (opt-out via [`livePreviewCount`](docs/configuration.md#livepreviewcount))
+- **[Extensible](docs/extending.md)**: add a single option to an existing facet, or a whole facet of your own
+- **Per-user/group control**: disable facets installation-wide or via [User TSconfig](docs/configuration.md#tx_typo3pagetreefacetsdisablefacets)
+- **Raw query escape hatch** ([`raw:`](docs/reference.md#raw), opt-in): match arbitrary `field=value` conditions against any TCA table the user may already read
 
 ## 🔥 Installation
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.3.6+
-* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
+- TYPO3 13.4 LTS or 14.3.6+
+- PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 
@@ -65,28 +65,23 @@ composer require konradmichalik/typo3-pagetree-facets
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_pagetree_facets).
 
-## 📖 How it works
+## 🚀 Quick start
 
-Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> (or use the toolbar button next to the tree's search
-field) to open the filter modal. Pick criteria by clicking through the facets on
-the left; each selection appears as a removable chip above the tree, with a
-per-facet count of matching pages, and narrows the tree live as you go.
+Press `Ctrl`/`Cmd`+`Shift`+`L`, or use the filter button next to the tree's search field, and pick criteria. Each selection appears as a removable chip, and the footer shows how many pages match before you apply.
 
 ![How the filter modal works](.github/assets/screencast.gif)
 
-Prefer typing? Every filter is also a compact token that lands directly in the
-tree's existing search field, e.g. `doktype:1 is:empty`. See [Usage](docs/usage.md)
-for the full token syntax, the facet/token-key table, and how this differs from
-the global backend search.
+Prefer typing? Every filter is a token phrase for the tree's search field, such as `doktype:1 is:empty`. See [Usage](docs/usage.md).
 
 ## 📚 Documentation
 
-| Topic | What's inside |
-|---|---|
-| [Usage](docs/usage.md) | Token syntax, the Text view, every built-in facet's token keys, and scope tokens |
-| [Configuration](docs/configuration.md) | Extension settings, the `raw:` power-user token, and per-user/group control via User TSconfig |
-| [Known Limitations](docs/limitations.md) | Scopes as a post-filter, layout inheritance, page permissions, and freetext-with-token search behaviour |
-| [Extending](docs/extending.md) | The two extension points, the `example_tab` fixture, and the public API / stability promise |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](docs/usage.md) | Filter in the modal or by tokens, share a filter, save favorites, keep the filter across a reload |
+| [Configuration](docs/configuration.md) | Extension settings and the User TSconfig keys per user or group |
+| [Reference](docs/reference.md) | Token syntax and every token key of the built-in facets, scope tokens |
+| [Extending](docs/extending.md) | The two extension points, the `example_tab` fixture, the public API |
+| [Background](docs/background.md) | Not the global search, known limitations, TYPO3 v13 differences |
 
 ## 🧑‍💻 Contributing
 

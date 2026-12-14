@@ -104,6 +104,6 @@ ddev install 14   # symlinks this extension and sets it up
 ddev launch
 ```
 
-Open the page tree modal (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>):
+Open the page tree modal (`Ctrl`/`Cmd`+`Shift`+`L`):
 the **Example** tab appears in the navigation, and *Page state* carries an extra
 *No navigation title* checkbox.
