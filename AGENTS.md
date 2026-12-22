@@ -54,6 +54,8 @@ Development runs in DDEV.
 - Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs fail on warnings and risky tests
 - CI: `tests.yml` runs the PHP and TYPO3 versions listed there (PHP 8.6 excluded until version-bumper allows it) with highest and lowest dependencies, plus the Vitest suite. `e2e.yml` runs Playwright per TYPO3 version inside DDEV
 
+Translation files and keys are checked by `ddev composer lint:translations` (`move-elevator/typo3-translation-validator`, validation errors and missing references fail the run, orphans are only reported). The validator is not in `composer.json`: `.github/workflows/translations.yml` calls the reusable translations workflow, which installs it in CI. Locally add it first with `ddev composer config allow-plugins.move-elevator/composer-translation-validator true` and `ddev composer require --dev move-elevator/typo3-translation-validator`, and restore `composer.json` and `composer.lock` afterwards.
+
 ## Code style and static analysis
 
 - PHP CS Fixer, PHPStan level 8 (exceptions below the marked line in `Tests/CGL/phpstan.neon` with a comment, the baseline is a last resort), Rector, `composer normalize`, EditorConfig lint (whole repository), language file validation and `composer-dependency-analyser`, all configured in `Tests/CGL/`
