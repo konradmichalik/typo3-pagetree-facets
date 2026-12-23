@@ -12,8 +12,11 @@
 /composer.lock                 export-ignore
 /CONTRIBUTING.md               export-ignore
 /docs                          export-ignore
+<<<<<<< before updating
 /package-lock.json             export-ignore
 /package.json                  export-ignore
+=======
+>>>>>>> after updating
 /packaging_exclude.php         export-ignore
 /phpunit.functional.xml        export-ignore
 /phpunit.xml                   export-ignore

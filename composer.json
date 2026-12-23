@@ -88,7 +88,11 @@
 			"@lint:translations:validate",
 			"@lint:translations:orphans"
 		],
+<<<<<<< before updating
 		"lint:translations:orphans": "typo3 translations:orphans typo3_pagetree_facets --include-missing --fail-on=missing",
+=======
+		"lint:translations:orphans": "typo3 translations:orphans typo3_pagetree_facets --include-missing --fail-on=any",
+>>>>>>> after updating
 		"lint:translations:validate": "typo3 translations:validate typo3_pagetree_facets --fail-on=error",
 		"test": [
 			"@test:unit",
