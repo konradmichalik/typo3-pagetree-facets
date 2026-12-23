@@ -104,6 +104,16 @@ steps have to be repeated. The symptom is
 `webimage_extra_packages` in `.ddev/config.yaml` would make them survive, at the
 cost of installing them for everyone who never runs the E2E suite.
 
+## Check translations
+
+CI runs `composer lint:translations` and installs the validator itself. To run it locally, install it temporarily and do not commit the change to `composer.json` and `composer.lock`:
+
+```bash
+ddev composer config allow-plugins.move-elevator/composer-translation-validator true
+ddev composer require --dev move-elevator/typo3-translation-validator
+ddev composer lint:translations
+```
+
 ## TYPO3 Setup
 
 For testing the extension, you need to set up the TYPO3 instances.
